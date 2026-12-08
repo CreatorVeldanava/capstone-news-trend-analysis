@@ -175,7 +175,7 @@ Pemeriksaan lanjutan diperlukan untuk mengetahui apakah prefix hanya terdapat pa
 - Mengevaluasi konsistensi dan stabilitas hasil BERTopic.
 - Menangani dan mengevaluasi kegagalan koneksi sementara pada sumber RSS.
 - Merapikan dokumentasi implementasi dan hasil pengujian Data Engineering.
-- Menyiapkan dasar pengembangan Topic Tracking.
+- Mengevaluasi hasil Topic Tracking dan menuntaskan Event Tracking serta Trend Detection.
 
 ## 4. Rencana Pengembangan Berikutnya
 
@@ -189,7 +189,7 @@ Pemeriksaan lanjutan diperlukan untuk mengetahui apakah prefix hanya terdapat pa
 
 ### Analisis Topik dan Peristiwa
 
-- Mengembangkan Topic Tracking untuk mengikuti perubahan topik antarperiode.
+- Mengevaluasi dan menyempurnakan Topic Tracking yang telah diimplementasikan.
 - Mengembangkan Event Tracking untuk membedakan peristiwa tertentu dalam kelompok topik yang lebih luas.
 - Mengembangkan Trend Detection berdasarkan indikator temporal yang terdefinisi.
 - Melakukan evaluasi hasil analisis menggunakan data yang telah divalidasi.
@@ -209,7 +209,7 @@ Pemeriksaan lanjutan diperlukan untuk mengetahui apakah prefix hanya terdapat pa
 - Nilai coherence tidak secara langsung menunjukkan akurasi pengelompokan.
 - Assignment coverage bukan ukuran ketepatan prediksi.
 - Beberapa kelompok topik masih memerlukan perbaikan.
-- Topic Tracking, Event Tracking, dan Trend Detection belum selesai diimplementasikan.
+- Topic Tracking telah diimplementasikan. Event Tracking masih dalam tahap audit kualitas, sedangkan Trend Detection masih perlu dikembangkan.
 - Dashboard web dan integrasi Apache Spark masih dalam tahap pengembangan atau evaluasi kebutuhan.
 - Pengujian otomatisasi pada database pengujian berhasil, sedangkan eksekusi produksi terakhir masih mengalami kegagalan koneksi pada satu sumber RSS.
 
@@ -224,3 +224,52 @@ Walaupun fondasi tersebut telah berjalan, penanganan kegagalan koneksi sumber RS
 Hasil yang diperoleh saat ini belum dinyatakan sebagai hasil final penelitian. Setiap permasalahan kualitas data, preprocessing, pemodelan, dan integrasi akan ditinjau serta diselesaikan sebelum sistem dinyatakan selesai.
 
 Dokumen ini diperbarui mengikuti perkembangan implementasi dan hasil pengujian berikutnya.
+
+
+## 7. Perkembangan NLP per 8 Desember 2026
+
+### 7.1 Pemodelan Topik BERTopic V2.1 Final
+
+- Pemodelan dilakukan menggunakan 5.740 dokumen unik dari dataset terbaru.
+- Menghasilkan 89 topik.
+- Sebanyak 3.896 artikel memperoleh penempatan topik (67,82%), sedangkan 1.849 artikel menjadi outlier (32,18%).
+- Model disimpan di `models/bertopic_v21_final_20261208_103353`.
+- Hasil eksperimen disimpan di `outputs/bertopic_v21_final_20261208_103353`.
+- Database produksi tidak diperbarui oleh proses pelatihan ini.
+- Hasil BERTopic V1, V2, dan eksperimen V2.1 sebelumnya tetap dipertahankan sebagai riwayat eksperimen.
+
+### 7.2 Topic Tracking
+
+- Topic Tracking telah diimplementasikan menggunakan hasil klasifikasi BERTopic V2.1 Final.
+- Menghasilkan 1.466 baris data harian yang mencakup 89 topik dan 48 tanggal.
+- Periode data: 23 Agustus hingga 7 Desember 2026.
+- Sebanyak 3.896 artikel terklasifikasi digunakan dalam analisis.
+- Validasi jumlah artikel, tanggal, dan konsistensi data telah dilakukan.
+- Hasil disimpan di `outputs/topic_tracking_v21_20261208_103944`.
+
+### 7.3 Event Tracking
+
+- Eksperimen Event Tracking V1 hingga V5 telah dilakukan untuk mengevaluasi pengelompokan artikel berdasarkan peristiwa.
+- Eksperimen mencakup pendekatan berbasis kemunculan tren topik, kemiripan teks, embedding semantik, dan kombinasi beberapa fitur kemiripan.
+- V5 menggunakan 1.398 artikel sebagai kumpulan kandidat global dan menghasilkan 28.382 pasangan kandidat.
+- Hasil V5 terdiri atas 146 event family dan 100 sub-event.
+- Sebanyak 500 artikel masuk ke dalam event family, dengan 272 artikel di antaranya ditempatkan pada sub-event.
+- Sebanyak 228 artikel merupakan anggota family yang belum masuk ke sub-event, sedangkan 898 artikel belum terklasifikasi.
+- Hasil disimpan di `outputs/event_tracking_v5_20261208_112620`.
+- Audit manual masih diperlukan untuk memeriksa penggabungan peristiwa yang berbeda, pemisahan peristiwa yang sebenarnya berkaitan, dan artikel yang belum terklasifikasi.
+- V5 belum ditetapkan sebagai metode final penelitian.
+
+### 7.4 Keamanan dan Konsistensi Data
+
+- Eksperimen NLP menggunakan database sebagai sumber data dan tidak mengubah isi database.
+- Model BERTopic sebelumnya dan seluruh hasil eksperimen V1 hingga V5 tetap dipertahankan.
+- Hasil eksperimen disimpan dalam direktori output terpisah agar dapat ditinjau dan dibandingkan.
+- Dataset NLP terbaru mencatat 5.745 artikel dalam database, dengan 5.740 dokumen unik yang digunakan dalam pemodelan. Angka ini merupakan snapshot yang berbeda dan lebih baru daripada audit Data Engineering pada 25 November 2026 yang dicatat pada bagian sebelumnya.
+
+### 7.5 Pekerjaan Lanjutan NLP
+
+- Menuntaskan audit kualitas Event Tracking dan menentukan metode final berdasarkan hasil evaluasi.
+- Memperbaiki pemisahan event family dan sub-event agar peristiwa berbeda tidak tergabung secara keliru.
+- Mengembangkan Trend Detection berdasarkan hasil Topic Tracking dan Event Tracking.
+- Menyiapkan integrasi hasil NLP dengan dashboard.
+- Mempertahankan AI Summary/RAG sebagai komponen tambahan, bukan bagian inti yang menggantikan fondasi Data Engineering dan NLP.
