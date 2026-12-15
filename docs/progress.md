@@ -273,3 +273,189 @@ Dokumen ini diperbarui mengikuti perkembangan implementasi dan hasil pengujian b
 - Mengembangkan Trend Detection berdasarkan hasil Topic Tracking dan Event Tracking.
 - Menyiapkan integrasi hasil NLP dengan dashboard.
 - Mempertahankan AI Summary/RAG sebagai komponen tambahan, bukan bagian inti yang menggantikan fondasi Data Engineering dan NLP.
+
+
+---
+
+## 8. Finalisasi NLP, Integrasi Topic-Event, dan Serah-Terima
+
+**Pembaruan: 15 Desember 2026**
+
+Bagian ini melanjutkan riwayat progres sebelumnya. Catatan historis pada bagian terdahulu tetap dipertahankan.
+
+### 8.1 BERTopic V2.1 Final
+
+- Database snapshot yang digunakan berisi 5.745 artikel.
+- Dokumen unik yang digunakan dalam pemodelan: 5.740.
+- Jumlah topik yang terbentuk: 89.
+- Artikel terklasifikasi: 3.896.
+- Artikel outlier: 1.849.
+- Persentase artikel terklasifikasi: 67,82%.
+- Persentase outlier: 32,18%.
+- Model tersimpan di `models/bertopic_v21_final_20261208_103353`.
+- Keluaran tersimpan di `outputs/bertopic_v21_final_20261208_103353`.
+- Database sumber tidak diperbarui oleh proses pemodelan ini.
+
+### 8.2 Topic Tracking
+
+Keluaran Topic Tracking V2.1 berada di:
+
+`outputs/topic_tracking_v21_20261208_103944`
+
+Hasil audit:
+
+- 3.896 artikel terklasifikasi.
+- 89 topik.
+- 48 tanggal publikasi teramati.
+- 1.466 baris pencatatan harian.
+- Rentang tanggal 23 Agustus 2026 sampai 7 Desember 2026.
+- Tidak ditemukan tanggal publikasi tidak valid pada data yang diperiksa.
+
+File utama:
+
+- `topic_daily_tracking.csv`
+- `topic_tracking_summary.csv`
+
+### 8.3 Event Tracking V5 sampai V8
+
+Pengembangan Event Tracking dilakukan bertahap melalui V5, V6, V7, dan V8.
+
+Keluaran final yang digunakan adalah:
+
+`outputs/event_tracking_v8_20261214_101115`
+
+Hasil audit V8:
+
+| Keterangan | Jumlah |
+|---|---:|
+| Artikel kandidat | 1.398 |
+| ID artikel unik | 1.398 |
+| Artikel anggota family | 500 |
+| Artikel dengan sub-event | 378 |
+| Artikel tanpa sub-event | 1.020 |
+| Event family | 117 |
+| Sub-event | 121 |
+
+Status assignment:
+
+- `assigned_to_subevent`: 378 artikel.
+- `family_member_unclustered`: 122 artikel.
+- `unclassified`: 898 artikel.
+
+Audit memastikan ID artikel unik, konsistensi hubungan family dan sub-event, kesesuaian ringkasan jumlah artikel, serta konsistensi metadata V8 dengan CSV hasil.
+
+Tiga sub-event singleton masih dipertahankan sebagai hasil proses. Keberadaannya tidak otomatis berarti kesalahan.
+
+### 8.4 Integrasi Topic Tracking dan Event Tracking
+
+Script:
+
+`nlp/integrate_topic_event_v1.py`
+
+Keluaran:
+
+`outputs/integration_v1_20261214_102239`
+
+Hasil integrasi:
+
+- 5.745 baris artikel.
+- 5.745 ID artikel unik.
+- 1.398 artikel masuk cakupan kandidat Event Tracking.
+- 500 artikel memiliki event family.
+- 378 artikel memiliki sub-event.
+- 3.896 artikel terklasifikasi topik.
+- 1.849 artikel merupakan outlier BERTopic.
+- Tidak ditemukan ketidaksesuaian `topic_id` pada pencocokan data Event Tracking dengan data topik.
+
+File utama:
+
+- `integrated_article_assignments.csv`
+- `topic_event_summary.csv`
+- `event_daily_summary.csv`
+- `event_family_summary.csv`
+- `event_subevent_summary.csv`
+- `integration_metadata.json`
+
+**Catatan:** 4.347 artikel di luar cakupan kandidat Event Tracking tidak boleh ditafsirkan sebagai artikel yang dipastikan bukan peristiwa.
+
+### 8.5 Trend Analysis V2
+
+Script:
+
+`nlp/trend_analysis_v2.py`
+
+Keluaran:
+
+`outputs/trend_analysis_v2_20261214_102740`
+
+Trend Analysis V2 menggunakan Topic Tracking V2.1 sebagai sumber data utama.
+
+Hasil audit:
+
+- 89 topik.
+- 107 hari kalender.
+- 9.523 baris harian setelah tanggal yang tidak memiliki artikel diisi dengan nilai nol.
+- 3.896 artikel terklasifikasi.
+- 48 tanggal dengan data teramati.
+- Rentang 23 Agustus 2026 sampai 7 Desember 2026.
+- Tidak ditemukan duplikasi kombinasi tanggal dan topik.
+- Nilai rolling average tidak memiliki nilai kosong pada hasil yang diperiksa.
+
+File utama:
+
+- `topic_trend_daily.csv`
+- `topic_trend_summary.csv`
+
+Script `nlp/trend_analysis.py` merupakan pipeline lama. Untuk hasil tren final yang didokumentasikan di bagian ini, gunakan `trend_analysis_v2.py`.
+
+### 8.6 File Utama untuk Dashboard
+
+Dataset utama tingkat artikel:
+
+`outputs/integration_v1_20261214_102239/integrated_article_assignments.csv`
+
+Ringkasan topik dan peristiwa:
+
+- `topic_event_summary.csv`
+- `event_daily_summary.csv`
+- `event_family_summary.csv`
+- `event_subevent_summary.csv`
+
+Data tren:
+
+- `outputs/trend_analysis_v2_20261214_102740/topic_trend_daily.csv`
+- `outputs/trend_analysis_v2_20261214_102740/topic_trend_summary.csv`
+
+Data Topic Tracking:
+
+- `outputs/topic_tracking_v21_20261208_103944/topic_daily_tracking.csv`
+- `outputs/topic_tracking_v21_20261208_103944/topic_tracking_summary.csv`
+
+Keluaran Event Tracking V8:
+
+- `outputs/event_tracking_v8_20261214_101115/event_article_assignments_v8.csv`
+- `outputs/event_tracking_v8_20261214_101115/event_families_v8.csv`
+- `outputs/event_tracking_v8_20261214_101115/event_subevents_v8.csv`
+
+### 8.7 Status Data dan Batasan Demonstrasi
+
+Snapshot NLP terakhir menggunakan data sampai **7 Desember 2026**.
+
+Dashboard harus menampilkan tanggal terakhir data dan waktu pembaruan proses. Hasil snapshot tidak boleh ditampilkan seolah-olah merupakan berita real-time.
+
+Pengambilan berita baru tidak otomatis memperbarui hasil BERTopic, Topic Tracking, Event Tracking, dan Trend Analysis. Pembaruan analisis memerlukan proses pipeline yang sesuai.
+
+Database, model, backup, dan keluaran eksperimen tetap dipertahankan. Tidak ada kebutuhan untuk mengulang eksperimen yang sudah lolos audit hanya untuk memperbarui dokumentasi.
+
+### 8.8 Status Pekerjaan
+
+Implementasi inti NLP dan integrasi analisis telah selesai pada tingkat keluaran yang diaudit.
+
+Pekerjaan yang masih diperlukan:
+
+1. Menyelesaikan pemeriksaan dokumentasi dan perubahan Git.
+2. Menyiapkan paket keluaran terpilih untuk serah-terima.
+3. Memastikan paket dapat digunakan oleh anggota tim dashboard.
+4. Melanjutkan pekerjaan dashboard dan integrasi oleh Ariyandi.
+
+Bagian ini mencatat status implementasi dan hasil audit, bukan klaim bahwa seluruh sistem Capstone telah selesai.

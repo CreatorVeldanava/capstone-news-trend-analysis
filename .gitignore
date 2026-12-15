@@ -44,3 +44,6 @@ backups/
 
 # Local model artifacts
 *.safetensors
+
+# Large local handoff packages
+transfer/
