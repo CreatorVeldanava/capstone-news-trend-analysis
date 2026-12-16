@@ -47,3 +47,11 @@ backups/
 
 # Large local handoff packages
 transfer/
+
+# Dashboard local backups (keep locally, exclude from Git)
+dashboard-backend/*.before_*
+dashboard-frontend/*.before_*
+dashboard-frontend/*_before_*.js
+dashboard-frontend/backup_before_*/
+
+dashboard-backend/**/*.before_*

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101a24">
+    <meta name="description" content="NewsScope — Sistem Deteksi Tren dan Analisis Evolusi Topik Berita.">
+    <title>NewsScope — News Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="#" aria-label="NewsScope overview">
+                <span class="brand-mark">
+                    <svg viewBox="0 0 36 36" aria-hidden="true">
+                        <path d="M5 25.5 13.2 17l5.1 5.1L30.5 9.5" />
+                        <path d="M21.5 9.5h9v9" />
+                        <circle cx="13.2" cy="17" r="2" />
+                    </svg>
+                </span>
+                <span class="brand-copy">
+                    <strong>news<span>scope</span></strong>
+                    <small>INTELLIGENCE PLATFORM</small>
+                </span>
+            </a>
+
+            <div class="sidebar-label">WORKSPACE</div>
+            <nav class="main-nav" aria-label="Navigasi utama">
+                <button class="nav-link active" data-view="overview" type="button">
+                    <span class="nav-icon">◫</span><span>Overview</span><span class="nav-indicator"></span>
+                </button>
+                <button class="nav-link" data-view="topics" type="button">
+                    <span class="nav-icon">⌘</span><span>Topic Intelligence</span>
+                </button>
+                <button class="nav-link" data-view="evolution" type="button">
+                    <span class="nav-icon">⌁</span><span>Topic Evolution</span>
+                </button>
+                <button class="nav-link" data-view="events" type="button">
+                    <span class="nav-icon">◷</span><span>Event Tracking</span>
+                </button>
+                <button class="nav-link" data-view="news" type="button">
+                    <span class="nav-icon">▤</span><span>News Explorer</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="system-card">
+                    <div class="system-card-top">
+                        <span class="system-dot"></span>
+                        <span>SYSTEM STATUS</span>
+                    </div>
+                    <strong id="connection-label">Connecting...</strong>
+                    <p>Local intelligence environment</p>
+                    <div class="system-line"><span></span></div>
+                </div>
+                <div class="sidebar-footer">
+                    <span class="footer-mark">NS</span>
+                    <span>CAPSTONE PROJECT</span>
+                    <span class="footer-version">v1.0</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Buka navigasi">☰</button>
+                    <div class="breadcrumb"><span>Workspace</span><i>/</i><strong id="page-breadcrumb">Overview</strong></div>
+                </div>
+                <div class="topbar-right">
+                    <div class="live-indicator"><span></span> LOCAL ENVIRONMENT</div>
+                    <button class="refresh-button" id="refresh-button" type="button">
+                        <span class="refresh-icon">↻</span><span>Refresh data</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-wrap">
+                <section class="page-heading">
+                    <div>
+                        <div class="eyebrow"><span class="eyebrow-line"></span> NEWS ANALYTICS / <span id="heading-kicker">COMMAND CENTER</span></div>
+                        <h1 id="page-title">Intelligence<br><em>at a glance.</em></h1>
+                        <p id="page-description">Pantau dinamika pemberitaan, temukan topik yang berkembang, dan telusuri keterkaitan peristiwa dalam satu ruang analisis.</p>
+                    </div>
+                    <div class="heading-date">
+                        <span class="date-label">LATEST DATA DATE</span>
+                        <strong id="latest-date">Belum tersedia</strong>
+                        <span class="date-caption">Berdasarkan data yang berhasil dimuat</span>
+                    </div>
+                </section>
+
+                <div class="notice-bar" id="data-notice">
+                    <span class="notice-icon">i</span>
+                    <span>Memeriksa koneksi API dan ketersediaan dataset...</span>
+                </div>
+
+                <section class="view-section active" id="view-overview">
+                    <div class="hero-grid">
+                        <article class="hero-panel">
+                            <div class="hero-copy">
+                                <span class="panel-kicker">NEWS INTELLIGENCE</span>
+                                <h2>See the story<br>behind the <em>stories.</em></h2>
+                                <p>Analisis berita berbasis Big Data dan Natural Language Processing untuk memahami bagaimana topik dan peristiwa berkembang dari waktu ke waktu.</p>
+                                <div class="hero-meta">
+                                    <span class="hero-meta-dot"></span>
+                                    <span>TOPIC DISCOVERY</span><i></i><span>EVENT TRACKING</span>
+                                </div>
+                            </div>
+                            <div class="hero-visual" aria-hidden="true">
+                                <div class="orbit orbit-outer"></div>
+                                <div class="orbit orbit-middle"></div>
+                                <div class="orbit orbit-inner"></div>
+                                <div class="orbit-core"><span>NS</span></div>
+                                <span class="orbit-node node-a"></span>
+                                <span class="orbit-node node-b"></span>
+                                <span class="orbit-node node-c"></span>
+                                <span class="orbit-node node-d"></span>
+                                <span class="orbit-label label-a">TOPIC</span>
+                                <span class="orbit-label label-b">EVENT</span>
+                            </div>
+                            <div class="hero-index">01 <span>/ 05</span></div>
+                        </article>
+
+                        <article class="side-insight panel">
+                            <div class="panel-heading">
+                                <div><span class="panel-kicker">PIPELINE MONITOR</span><h3>Data readiness</h3></div>
+                                <span class="status-chip" id="api-state">CHECKING</span>
+                            </div>
+                            <div class="readiness-graphic">
+                                <div class="readiness-ring"><span class="ring-center">NS</span></div>
+                                <div class="readiness-copy"><strong id="database-state">Checking</strong><span>Database connection</span></div>
+                            </div>
+                            <div class="readiness-row"><span>Data files</span><strong id="file-state">Checking...</strong></div>
+                            <div class="readiness-row"><span>Environment</span><strong>LOCAL</strong></div>
+                            <div class="side-insight-foot">Status diperbarui saat dashboard memuat data.</div>
+                        </article>
+                    </div>
+
+                    <div class="section-heading">
+                        <div><span class="panel-kicker">DATA SNAPSHOT</span><h2>Analytical overview</h2></div>
+                        <span class="section-note">Angka mengikuti data API yang tersedia</span>
+                    </div>
+
+                    <div class="stats-grid">
+                        <article class="stat-card stat-featured">
+                            <div class="stat-top"><span class="stat-label">TOTAL ARTICLES</span><span class="stat-symbol">▤</span></div>
+                            <strong class="stat-value" id="stat-articles">—</strong>
+                            <span class="stat-foot">Artikel dalam dataset</span>
+                            <div class="stat-spark spark-one"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-top"><span class="stat-label">DETECTED TOPICS</span><span class="stat-symbol">⌘</span></div>
+                            <strong class="stat-value" id="stat-topics">—</strong>
+                            <span class="stat-foot">Topik hasil pemodelan</span>
+                            <div class="stat-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-top"><span class="stat-label">EVENT FAMILIES</span><span class="stat-symbol">◈</span></div>
+                            <strong class="stat-value" id="stat-families">—</strong>
+                            <span class="stat-foot">Kelompok peristiwa</span>
+                            <div class="stat-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-top"><span class="stat-label">SUBEVENTS</span><span class="stat-symbol">⌁</span></div>
+                            <strong class="stat-value" id="stat-subevents">—</strong>
+                            <span class="stat-foot">Rincian perkembangan event</span>
+                            <div class="stat-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        </article>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <article class="panel chart-panel">
+                            <div class="panel-heading">
+                                <div><span class="panel-kicker">TEMPORAL ANALYSIS</span><h3>Topic evolution</h3><p>Perubahan aktivitas topik berdasarkan waktu.</p></div>
+                                <span class="chart-tag">DAILY TRACKING</span>
+                            </div>
+                            <div class="chart-container" id="evolution-chart"><div class="empty-placeholder">Menunggu data evolusi topik dari API.</div></div>
+                            <div class="chart-footer"><span>SUMBER: TOPIC DAILY TRACKING</span><button class="text-action" data-view="evolution" type="button">Explore evolution ↗</button></div>
+                        </article>
+
+                        <article class="panel topics-panel">
+                            <div class="panel-heading">
+                                <div><span class="panel-kicker">TOPIC DISCOVERY</span><h3>Leading topics</h3><p>Topik berdasarkan data yang tersedia.</p></div>
+                                <button class="icon-action" data-view="topics" type="button" aria-label="Lihat semua topik">↗</button>
+                            </div>
+                            <div id="top-topics" class="topic-list"><div class="empty-placeholder">Menunggu data topik dari API.</div></div>
+                            <div class="panel-bottom-link"><button class="text-action" data-view="topics" type="button">View all topics ↗</button></div>
+                        </article>
+                    </div>
+
+                    <div class="dashboard-grid lower-grid">
+                        <article class="panel event-panel">
+                            <div class="panel-heading">
+                                <div><span class="panel-kicker">EVENT INTELLIGENCE</span><h3>Event landscape</h3><p>Ringkasan kelompok peristiwa yang terdeteksi.</p></div>
+                                <button class="icon-action" data-view="events" type="button" aria-label="Lihat event">↗</button>
+                            </div>
+                            <div id="event-chart" class="event-chart"><div class="empty-placeholder">Menunggu data event dari API.</div></div>
+                            <div class="panel-bottom-link"><button class="text-action" data-view="events" type="button">Explore event tracking ↗</button></div>
+                        </article>
+                        <article class="panel dataset-panel">
+                            <div class="panel-heading"><div><span class="panel-kicker">DATA PROVENANCE</span><h3>Dataset context</h3></div><span class="provenance-mark">NS</span></div>
+                            <div class="dataset-row"><span>Latest publication date</span><strong id="dataset-latest-date">—</strong></div>
+                            <div class="dataset-row"><span>Database</span><strong id="dataset-database">Not connected</strong></div>
+                            <div class="dataset-row"><span>Data files</span><strong id="dataset-files">Not detected</strong></div>
+                            <div class="dataset-row"><span>Last file update (WIB)</span><strong id="dataset-updated-at">Belum tersedia</strong></div>
+                            <div class="dataset-note">Informasi ini menjelaskan kondisi sumber data lokal, bukan klaim bahwa berita sedang diperbarui secara real-time.</div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="view-section" id="view-topics">
+                    <div class="section-heading page-section-heading"><div><span class="panel-kicker">NLP / TOPIC MODELING</span><h2>Topic intelligence</h2><p>Daftar topik yang tersedia dari hasil pemodelan berita.</p></div></div>
+                    <article class="panel table-panel">
+                        <div class="table-toolbar"><div><h3>Detected topics</h3><span>Ringkasan hasil topic modeling</span></div><span class="table-count" id="topic-total-label">TOPIC DATA</span></div>
+                        <div class="table-scroll"><table><thead><tr><th>TOPIC ID</th><th>TOPIC NAME</th><th>ARTICLE COUNT</th><th>STATUS</th></tr></thead><tbody id="topics-table"><tr><td colspan="4" class="table-empty">Menunggu data topik dari API.</td></tr></tbody></table></div>
+                    </article>
+                </section>
+
+                <section class="view-section" id="view-evolution">
+                    <div class="section-heading page-section-heading"><div><span class="panel-kicker">TEMPORAL ANALYSIS</span><h2>Topic evolution</h2><p>Perjalanan dan perubahan aktivitas topik dari waktu ke waktu.</p></div><span class="chart-tag">DAILY TRACKING</span></div>
+                    <article class="panel chart-panel evolution-full-panel">
+                        <div class="panel-heading"><div><h3>Topic activity timeline</h3><p>Grafik mengikuti catatan topic daily tracking yang tersedia.</p></div><select id="chart-date-range" class="chart-select" aria-label="Rentang tanggal"><option value="all">All available dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div>
+                        <div class="chart-container chart-container-large" id="evolution-detail-chart"><div class="empty-placeholder">Menunggu data evolusi topik dari API.</div></div>
+                    </article>
+                    <article class="panel table-panel">
+                        <div class="table-toolbar"><div><h3>Evolution records</h3><span>Data perkembangan topik per tanggal</span></div></div>
+                        <div class="table-scroll"><table><thead><tr><th>DATE</th><th>TOPIC</th><th>ARTICLE COUNT</th><th>DETAIL</th></tr></thead><tbody id="evolution-table"><tr><td colspan="4" class="table-empty">Menunggu data evolusi topik dari API.</td></tr></tbody></table></div>
+                    </article>
+                </section>
+
+                <section class="view-section" id="view-events">
+                    <div class="section-heading page-section-heading"><div><span class="panel-kicker">EVENT DETECTION / TRACKING</span><h2>Event intelligence</h2><p>Telusuri event family, subevent, dan perkembangan peristiwa.</p></div></div>
+                    <div class="stats-grid event-stats">
+                        <article class="stat-card"><div class="stat-top"><span class="stat-label">EVENT FAMILIES</span><span class="stat-symbol">◈</span></div><strong class="stat-value" id="event-family-total">—</strong><span class="stat-foot">Kelompok peristiwa</span></article>
+                        <article class="stat-card"><div class="stat-top"><span class="stat-label">SUBEVENTS</span><span class="stat-symbol">⌁</span></div><strong class="stat-value" id="event-subevent-total">—</strong><span class="stat-foot">Rincian peristiwa</span></article>
+                    </div>
+                    <article class="panel table-panel">
+                        <div class="table-toolbar"><div><h3>Event families</h3><span>Ringkasan kelompok peristiwa</span></div></div>
+                        <div class="table-scroll"><table><thead><tr><th>EVENT FAMILY</th><th>EVENT NAME</th><th>ARTICLES</th><th>FIRST SEEN</th><th>LAST SEEN</th><th>STATUS</th></tr></thead><tbody id="events-table"><tr><td colspan="6" class="table-empty">Menunggu data event dari API.</td></tr></tbody></table></div>
+                    </article>
+                    <article class="panel table-panel">
+                        <div class="table-toolbar"><div><h3>Subevent records</h3><span>Rincian perkembangan event jika tersedia dari API</span></div></div>
+                        <div class="table-scroll"><table><thead><tr><th>SUBEVENT</th><th>EVENT FAMILY</th><th>DESCRIPTION</th><th>ARTICLES</th></tr></thead><tbody id="subevents-table"><tr><td colspan="4" class="table-empty">Menunggu data subevent.</td></tr></tbody></table></div>
+                    </article>
+                </section>
+
+                <section class="view-section" id="view-news">
+                    <div class="section-heading page-section-heading"><div><span class="panel-kicker">SOURCE EXPLORER</span><h2>News explorer</h2><p>Telusuri artikel yang tersedia dalam data hasil integrasi.</p></div></div>
+                    <article class="panel table-panel">
+                        <div class="table-toolbar news-toolbar"><div><h3>Article directory</h3><span id="news-count">Memuat artikel...</span></div><div class="search-box"><span>⌕</span><input id="news-search" type="search" placeholder="Cari artikel yang dimuat..." aria-label="Cari artikel"></div></div>
+                        <div class="table-scroll"><table><thead><tr><th>DATE</th><th>TITLE</th><th>SOURCE</th><th>TOPIC</th><th>EVENT</th></tr></thead><tbody id="news-table"><tr><td colspan="5" class="table-empty">Menunggu data artikel dari API.</td></tr></tbody></table></div>
+                        <div class="table-footnote">Pencarian dilakukan pada artikel yang dimuat oleh endpoint API, bukan seluruh database jika jumlah data melebihi batas API.</div>
+                    </article>
+                </section>
+
+                <footer class="main-footer">
+                    <div><span class="footer-brand">news<span>scope</span></span><span>NEWS INTELLIGENCE PLATFORM</span></div>
+                    <span>BIG DATA · NLP · TOPIC & EVENT TRACKING</span>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/app.js" defer></script>
+</body>
+</html>
