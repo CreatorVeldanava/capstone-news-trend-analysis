@@ -1,150 +1,207 @@
-# Rancang Bangun Sistem Deteksi Tren dan Analisis Evolusi Topik Berita Berskala Besar Berbasis Big Data dan Natural Language Processing
+# NewsScope
+## Sistem Deteksi Tren dan Analisis Evolusi Topik Berita
 
-**Status Proyek:** Implementasi Data Engineering dan NLP telah dikembangkan. Tahap berikutnya adalah dashboard web dan integrasi antarkomponen.
+**Judul Capstone:**
+
+Rancang Bangun Sistem Deteksi Tren dan Analisis Evolusi Topik Berita Berskala Besar Berbasis Big Data dan Natural Language Processing
 
 ## Deskripsi Proyek
 
-Proyek Capstone Teknik Informatika ini bertujuan membangun sistem untuk mendeteksi tren dan menganalisis evolusi topik berita berbahasa Indonesia menggunakan pendekatan Big Data dan Natural Language Processing (NLP).
+NewsScope merupakan sistem untuk mengumpulkan, mengolah, mengelompokkan, dan menganalisis perkembangan topik serta peristiwa dari berita daring berbahasa Indonesia.
 
-Sistem mengumpulkan berita dari berbagai sumber RSS, menyimpan data artikel, melakukan preprocessing teks, mengelompokkan berita berdasarkan kesamaan topik, serta menganalisis perkembangan topik dan peristiwa dari waktu ke waktu. Hasil analisis direncanakan disajikan melalui dashboard web.
+Sistem ini menggabungkan pipeline Data Engineering, pemodelan topik menggunakan BERTopic, Topic Tracking, Event Tracking, analisis tren, serta dashboard untuk menyajikan hasil pengolahan data.
 
-## Tujuan
+Pengumpulan berita menggunakan RSS dari beberapa sumber berita. Data disimpan dalam database SQLite dan diproses melalui tahapan preprocessing serta analisis NLP.
 
-- Mengumpulkan berita berbahasa Indonesia dari berbagai sumber.
-- Menyimpan data berita beserta sumber, URL, tanggal publikasi, dan teks yang tersedia.
-- Melakukan preprocessing teks untuk mendukung analisis NLP.
-- Mengelompokkan artikel berdasarkan kesamaan topik.
-- Menganalisis perkembangan topik dan mendeteksi tren pemberitaan.
-- Mengidentifikasi perkembangan peristiwa dalam kelompok artikel.
-- Menyajikan hasil analisis melalui dashboard web.
+## Tim dan Pembagian Peran
 
-## Tim Pengembang
-
-| Nama | Peran |
+| Anggota | Peran |
 |---|---|
-| Ilham Manziz | Data Engineering / Big Data |
+| Ilham Manziz | Data Engineering dan Big Data |
 | M. Fatih Hadziq | NLP dan Trend Analysis |
 | Ariyandi Maulana Putra | Dashboard dan Integrasi |
 
-## Teknologi
+## Sumber Data
 
-| Teknologi | Penggunaan |
-|---|---|
-| Python | Bahasa pemrograman utama |
-| RSS, Requests, dan Feedparser | Pengambilan dan pembacaan feed berita |
-| SQLite | Penyimpanan data berita secara lokal |
-| Sastrawi | Preprocessing teks bahasa Indonesia |
-| Sentence Transformers | Representasi vektor teks |
-| BERTopic | Pemodelan dan pengelompokan topik |
-| Pandas dan Scikit-learn | Pengolahan data dan fitur analisis |
-| Git dan GitHub | Pengelolaan versi dan kolaborasi |
-| Apache Spark | Kandidat teknologi pemrosesan skala besar; belum diintegrasikan |
+Pipeline pengumpulan berita dikembangkan untuk menggunakan sumber RSS berikut:
 
-## Status Implementasi
+- ANTARA
+- detikNews
+- CNN Indonesia
+- Tempo Nasional
+- CNA Indonesia
 
-### 1. Data Engineering
+Artikel yang dikumpulkan memiliki informasi seperti judul, isi berita, tanggal publikasi, sumber, dan URL, bergantung pada kelengkapan data dari masing-masing RSS.
 
-- Pengambilan berita dari lima sumber RSS:
-  - ANTARA
-  - detikNews
-  - CNN Indonesia
-  - Tempo Nasional
-  - CNA Indonesia
-- Penyimpanan artikel ke database SQLite.
-- Pencegahan duplikasi berdasarkan URL.
-- Validasi sumber, artikel, dan tanggal publikasi.
-- Penanganan kesalahan pengambilan RSS dan pencatatan hasil sumber.
+## Arsitektur dan Alur Sistem
+
+Alur pengembangan sistem mencakup:
+
+1. Mengambil berita dari sumber RSS.
+2. Memvalidasi data artikel dan tanggal publikasi.
+3. Menghindari duplikasi berdasarkan URL.
+4. Menyimpan data ke database SQLite.
+5. Melakukan preprocessing teks bahasa Indonesia.
+6. Menghasilkan representasi dan pengelompokan topik menggunakan BERTopic.
+7. Melakukan Topic Tracking untuk mengamati perkembangan topik.
+8. Melakukan Event Tracking untuk mengelompokkan artikel yang berkaitan dengan peristiwa.
+9. Mengintegrasikan hasil topik dan peristiwa.
+10. Menghasilkan ringkasan analisis tren.
+11. Menyajikan hasil melalui backend API dan dashboard NewsScope.
+
+## Implementasi Data Engineering
+
+Komponen Data Engineering mencakup:
+
+- Pengambilan berita melalui RSS.
+- Validasi sumber dan tanggal publikasi.
+- Penanganan kegagalan koneksi dan percobaan ulang permintaan.
+- Pencegahan artikel duplikat berdasarkan URL.
+- Penyimpanan data menggunakan SQLite.
 - Preprocessing teks menggunakan Sastrawi.
-- Otomatisasi pengambilan berita harian melalui Windows Task Scheduler.
+- Pencatatan aktivitas pengambilan data melalui log.
+- Penjadwalan pengambilan berita menggunakan Windows Task Scheduler.
 
-### 2. NLP dan Analisis
+Preprocessing mencakup pembersihan HTML, normalisasi teks, tokenisasi, penghapusan stopword, dan stemming.
 
-- Pemodelan topik BERTopic V2.1 Final.
-- Topic Tracking berdasarkan hasil klasifikasi topik.
-- Event Tracking sampai tahap kurasi V8.
-- Integrasi hasil Topic Tracking dan Event Tracking.
-- Trend Analysis V2 menggunakan data temporal Topic Tracking.
-- Audit konsistensi hasil dan metadata pada keluaran utama.
+## Implementasi NLP dan Analisis Tren
 
-## Snapshot Dataset dan Hasil NLP
+Komponen NLP yang telah dikembangkan meliputi:
 
-Snapshot yang digunakan dalam rangkaian pemodelan NLP terakhir mencatat **5.745 artikel** dengan cakupan data sampai **7 Desember 2026**.
+### BERTopic V2.1 Final
 
-| Komponen | Hasil |
-|---|---:|
-| Artikel dalam database snapshot | 5.745 |
-| Dokumen unik yang digunakan BERTopic | 5.740 |
-| Topik BERTopic V2.1 | 89 |
-| Artikel terklasifikasi topik | 3.896 |
-| Outlier BERTopic | 1.849 |
-| Topic Tracking: tanggal teramati | 48 |
-| Topic Tracking: baris harian | 1.466 |
-| Trend Analysis V2: baris harian lengkap | 9.523 |
-| Trend Analysis V2: topik | 89 |
-| Trend Analysis V2: rentang kalender | 107 hari |
+Model BERTopic final dilatih menggunakan snapshot data yang tersedia pada 8 Desember 2026.
 
-### Ringkasan Event Tracking V8
+Ringkasan hasil:
+- 5.745 artikel pada database.
+- 5.740 dokumen unik yang digunakan.
+- 89 topik yang terbentuk.
+- 3.896 artikel masuk ke topik.
+- 1.849 artikel menjadi outlier.
 
-Angka berikut berasal dari kumpulan kandidat yang dievaluasi oleh Event Tracking.
+Hasil tersebut merupakan hasil eksperimen pada snapshot data, bukan jumlah berita terkini.
 
-| Keterangan | Hasil |
-|---|---:|
-| Artikel kandidat Event Tracking | 1.398 |
-| Event family | 117 |
-| Sub-event | 121 |
-| Artikel anggota family | 500 |
-| Artikel yang ditempatkan pada sub-event | 378 |
-| Anggota family tanpa sub-event | 122 |
-| Kandidat di luar family | 898 |
+### Topic Tracking V2.1
 
-**Catatan interpretasi:** 1.398 artikel merupakan cakupan kandidat Event Tracking, bukan seluruh dataset. Dalam integrasi keseluruhan, 4.347 artikel berada di luar cakupan evaluasi Event Tracking. Artikel tersebut tidak boleh langsung dianggap bukan peristiwa. Assignment coverage juga bukan ukuran akurasi prediksi.
+Topic Tracking digunakan untuk mengamati perkembangan jumlah artikel pada masing-masing topik berdasarkan tanggal.
 
-## Pekerjaan Berikutnya
+Hasil yang tercatat:
+- 3.896 artikel terklasifikasi.
+- 89 topik.
+- 48 tanggal pengamatan.
+- 1.466 baris data harian.
+- Periode data 23 Agustus sampai 7 Desember 2026.
 
-- Pengembangan dashboard web dan integrasi antarkomponen.
-- Penentuan cara penyegaran data dan analisis untuk demonstrasi lokal.
-- Apache Spark belum diintegrasikan; penggunaannya perlu ditentukan berdasarkan kebutuhan dan kemampuan perangkat.
-- AI Summary/RAG tetap merupakan komponen tambahan yang dapat dipertimbangkan setelah fondasi analisis selesai.
+### Event Tracking V8
 
-## Sumber Data dan Batasan
+Event Tracking dikembangkan untuk mengidentifikasi artikel yang berkaitan dengan keluarga peristiwa dan subperistiwa.
 
-- Data dikumpulkan dari feed RSS beberapa portal berita. Daftar sumber dan alamat feed dikelola melalui `config/sources.json`.
-- Feed RSS umumnya menyediakan judul, URL, tanggal publikasi, dan ringkasan.
-- Teks yang diproses dapat berupa gabungan judul dan ringkasan, bukan selalu isi artikel lengkap.
-- Distribusi tanggal antarartikel belum merata.
-- Ketersediaan feed bergantung pada jaringan dan layanan masing-masing portal berita.
-- Snapshot NLP terakhir mencakup data sampai 7 Desember 2026. Hasil analisis tidak boleh ditampilkan sebagai kondisi berita terkini tanpa proses pengambilan dan pemrosesan data baru.
-- Dashboard perlu menampilkan tanggal data terakhir dan waktu pembaruan pipeline agar pengguna mengetahui konteks hasil analisis.
-- Nilai coherence tidak secara langsung menunjukkan akurasi pengelompokan.
-- Hasil Event Tracking masih memiliki artikel yang tidak masuk ke family atau sub-event dan perlu ditafsirkan sesuai cakupan kandidat serta aturan kurasi.
+Ringkasan hasil:
+- 1.398 artikel kandidat.
+- 1.398 ID artikel unik.
+- 500 artikel menjadi anggota keluarga peristiwa.
+- 378 artikel terhubung dengan subperistiwa.
+- 117 keluarga peristiwa.
+- 121 subperistiwa.
 
-## Struktur Proyek
+### Integrasi Topic dan Event
 
-```text
-capstone-news-trend-analysis/
-├── config/                 # Konfigurasi sumber berita
-├── data-engineering/       # Pengambilan data dan preprocessing
-├── nlp/                    # Pemodelan topik dan analisis
-├── docs/                   # Dokumentasi proyek
-├── data/                   # Database lokal
-├── models/                 # Model hasil pemodelan lokal
-├── outputs/                # Hasil proses dan analisis
-├── README.md
-├── requirements.txt
-├── run_daily_fetch.bat
-└── .gitignore
-```
+Hasil Topic Tracking dan Event Tracking digabungkan dalam satu keluaran integrasi.
 
-`dashboard-frontend/` merupakan direktori yang direncanakan untuk pekerjaan dashboard Ariyandi dan belum tersedia di repository.
+Ringkasan hasil:
+- 5.745 baris artikel.
+- 5.745 ID artikel unik.
+- 3.896 artikel terklasifikasi topik.
+- 1.849 artikel outlier.
+- 500 anggota keluarga peristiwa.
+- 378 artikel dengan subperistiwa.
+- Tidak ditemukan ketidaksesuaian topic_id pada pemeriksaan integrasi yang tercatat.
+
+### Trend Analysis V2
+
+Trend Analysis V2 menghasilkan ringkasan tren topik berdasarkan data harian.
+
+Ringkasan hasil:
+- 89 topik.
+- 107 hari kalender.
+- 9.523 baris data harian.
+- 3.896 artikel terklasifikasi.
+- Periode data 23 Agustus sampai 7 Desember 2026.
+
+## Dashboard NewsScope
+
+Dashboard dikembangkan menggunakan frontend web dan backend FastAPI.
+
+Fitur dan endpoint backend yang disediakan:
+
+| Endpoint | Fungsi |
+|---|---|
+| `/api/health` | Pemeriksaan kesehatan backend |
+| `/api/status` | Status ketersediaan data |
+| `/api/summary` | Ringkasan data |
+| `/api/topics` | Informasi topik |
+| `/api/topic-evolution` | Perkembangan topik |
+| `/api/events` | Informasi peristiwa |
+| `/api/trends` | Data tren |
+| `/api/news` | Daftar berita |
+
+Dashboard memiliki tampilan navigasi untuk menyajikan ringkasan, topik, evolusi topik, peristiwa, tren, dan berita.
+
+### Menjalankan Dashboard
+
+Jalankan perintah berikut dari direktori utama proyek:
+
+    & ".\dashboard-backend\.venv\Scripts\python.exe" -m uvicorn app.main:app --app-dir ".\dashboard-backend" --host 127.0.0.1 --port 8000
+
+Kemudian buka browser:
+
+    http://127.0.0.1:8000
+
+Pastikan environment backend dan dependensinya sudah tersedia sebelum menjalankan perintah tersebut.
+
+## Struktur Direktori
+
+Struktur utama proyek:
+
+    capstone-news-trend-analysis/
+    ├── config/
+    ├── data/
+    ├── backups/
+    ├── logs/
+    ├── models/
+    ├── nlp/
+    ├── outputs/
+    ├── dashboard-backend/
+    ├── dashboard-frontend/
+    ├── docs/
+    ├── fetch_news.py
+    └── README.md
+
+Isi folder dapat berkembang mengikuti hasil integrasi dan pengembangan.
+
+## Status Pengembangan
+
+Komponen Data Engineering, NLP, Trend Analysis, Event Tracking, dan Dashboard telah dikembangkan oleh anggota tim sesuai pembagian peran.
+
+Dashboard telah melalui pemeriksaan sintaks Python dan JavaScript, pemeriksaan endpoint, navigasi frontend, serta kondisi ketika data belum tersedia.
+
+Pemeriksaan tersebut tidak dengan sendirinya membuktikan bahwa seluruh pipeline telah berjalan secara otomatis dari pengambilan berita sampai pembaruan dashboard.
+
+## Catatan dan Batasan
+
+- Pengambilan berita menggunakan RSS secara berkala, bukan streaming instan.
+- Keberhasilan mengambil berita baru belum otomatis berarti seluruh hasil NLP, Event Tracking, dan tren telah diperbarui.
+- Pembaruan end-to-end dari pengambilan berita sampai dashboard masih perlu diuji dan dipastikan sebelum sistem dinyatakan realtime sepenuhnya.
+- Hasil BERTopic, Topic Tracking, Event Tracking, dan Trend Analysis yang dicantumkan merupakan hasil dari snapshot data dan eksperimen yang telah tercatat.
+- Jumlah outlier bukan berarti artikel tersebut tidak penting; artikel tersebut belum masuk ke salah satu topik hasil pemodelan.
+- AI Summary atau RAG dapat dikembangkan sebagai fitur tambahan dan bukan komponen inti yang wajib untuk pipeline utama.
 
 ## Dokumentasi
 
-- [Progress Pengembangan Proyek](docs/progress.md)
-- [Dokumentasi Serah-Terima NLP dan Trend Analysis](docs/nlp_handoff_fatih.md)
+Dokumentasi perkembangan dan hasil pengujian proyek tersedia pada:
 
-## Catatan Pengembangan
+- `docs/progress.md`
 
-- Hasil eksperimen, database, model, backup, dan keluaran analisis berukuran besar disimpan secara lokal dan tidak seluruhnya dimasukkan ke GitHub.
-- Untuk menjalankan ulang pipeline NLP dari clone GitHub, hasil proses sebelumnya dan model yang diperlukan harus tersedia terlebih dahulu.
-- Jangan menganggap seluruh keluaran eksperimen tersedia hanya dengan melakukan clone repository.
-- Paket serah-terima hasil NLP untuk dashboard disiapkan secara terpisah dari repository.
+---
+
+**NewsScope — Capstone Project**
