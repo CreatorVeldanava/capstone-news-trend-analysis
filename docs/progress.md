@@ -1,373 +1,271 @@
-# Progres Pengembangan
+# Progress Pengembangan Capstone NewsScope
 
-Dokumen ini mencatat perkembangan implementasi, eksperimen, hasil pengujian, dan pekerjaan lanjutan pada proyek Capstone.
+Dokumen ini mencatat perkembangan implementasi Data Engineering, NLP, Event Tracking, Trend Analysis, Dashboard, serta pekerjaan integrasi sistem.
 
-**Judul Penelitian:**
+Judul proyek:
 
-Rancang Bangun Sistem Deteksi Tren dan Analisis Evolusi Topik Berita Berskala Besar Berbasis Big Data dan Natural Language Processing
+**Rancang Bangun Sistem Deteksi Tren dan Analisis Evolusi Topik Berita Berskala Besar Berbasis Big Data dan Natural Language Processing**
 
-**Status:** In Development — tahap implementasi, evaluasi, dan integrasi sistem.
+## 1. Ringkasan Status
 
-## 1. Ringkasan Proyek
+| Komponen | Status pengembangan |
+|---|---|
+| Pengumpulan berita RSS | Telah dikembangkan |
+| Penyimpanan SQLite | Telah dikembangkan |
+| Preprocessing teks | Telah dikembangkan |
+| BERTopic V2.1 Final | Telah dijalankan dan menghasilkan model |
+| Topic Tracking V2.1 | Telah dijalankan |
+| Event Tracking V8 | Telah dijalankan |
+| Integrasi Topic dan Event | Telah dijalankan |
+| Trend Analysis V2 | Telah dijalankan |
+| Dashboard NewsScope | Frontend dan backend telah dikembangkan |
+| Validasi integrasi data ke dashboard | Perlu pemeriksaan menggunakan data hasil NLP |
+| Pembaruan end-to-end otomatis | Belum boleh diklaim sebelum pengujian menyeluruh |
 
-Proyek ini bertujuan membangun sistem analisis berita berbahasa Indonesia untuk mengelompokkan artikel berdasarkan kesamaan topik, mengikuti evolusi topik, mengidentifikasi perkembangan peristiwa, dan mendeteksi tren berita berdasarkan data temporal.
+## 2. Pembagian Peran Tim
 
-Pengembangan dilakukan melalui pengumpulan berita RSS, penyimpanan data, preprocessing, pemodelan topik, evaluasi, serta pengembangan komponen analisis lanjutan.
+| Anggota | Tanggung jawab |
+|---|---|
+| Ilham Manziz | Data Engineering dan Big Data |
+| M. Fatih Hadziq | NLP dan Trend Analysis |
+| Ariyandi Maulana Putra | Dashboard dan Integrasi |
 
-## 2. Progres yang Telah Dilakukan
+Pengembangan dilakukan berdasarkan pembagian peran tersebut. Hasil setiap bagian kemudian disiapkan untuk proses integrasi sistem.
 
-### 2.1 Persiapan dan Struktur Proyek
+## 3. Data Engineering
 
-- Repository GitHub dan lingkungan pengembangan lokal telah disiapkan.
-- Struktur kode dipisahkan menjadi direktori `data-engineering/`, `nlp/`, dan `dashboard-frontend/`.
-- Konfigurasi sumber berita disimpan di `config/sources.json`.
-- Dependensi Python dicatat dalam `requirements.txt`.
-- Aturan `.gitignore` digunakan untuk mengecualikan database lokal, model hasil pelatihan, backup, log, dan virtual environment.
-- Pengembangan Data Engineering dilakukan pada branch `feature/ilham-data-engineering`.
+### 3.1 Pengumpulan Berita
 
-### 2.2 Pengumpulan dan Penyimpanan Data
+Pipeline pengumpulan berita dikembangkan menggunakan RSS dari lima sumber:
 
-- Pengumpulan berita RSS dikonfigurasi untuk lima sumber: ANTARA, detikNews, CNN Indonesia, Tempo Nasional, dan CNA Indonesia.
-- Data artikel disimpan menggunakan SQLite.
-- Duplikasi artikel dicegah berdasarkan URL.
-- Validasi dilakukan terhadap konfigurasi sumber, judul, URL, dan tanggal publikasi.
-- Penanganan kesalahan koneksi dan kegagalan sumber diterapkan agar proses dapat mencatat sumber bermasalah dan melanjutkan pemrosesan sumber lainnya.
-- Pengambilan berita harian telah dikonfigurasi melalui Windows Task Scheduler.
-- Pengujian terisolasi terhadap pipeline telah berhasil dijalankan melalui Task Scheduler setelah pengguna logout dari Windows.
-- Pengujian tersebut menunjukkan pengambilan berita dan preprocessing pada database pengujian dapat selesai dengan exit code 0.
+1. ANTARA
+2. detikNews
+3. CNN Indonesia
+4. Tempo Nasional
+5. CNA Indonesia
 
-**Audit database produksi pada 25 November 2026:**
+Komponen pengumpulan mencakup validasi URL sumber, penggunaan request dengan User-Agent, mekanisme retry, pemeriksaan tanggal publikasi, dan pencegahan duplikasi artikel berdasarkan URL.
 
-| Keterangan | Jumlah |
-|---|---:|
-| Total artikel | 2.935 |
-| ANTARA | 562 |
-| CNA Indonesia | 136 |
-| CNN Indonesia | 1.079 |
-| Tempo Nasional | 70 |
-| detikNews | 1.088 |
+Tanggal publikasi hanya digunakan apabila tanggal berhasil dibaca dan divalidasi dari feed.
 
-Hasil pemeriksaan kualitas database:
+### 3.2 Penyimpanan Data
 
-| Pemeriksaan | Hasil |
-|---|---:|
-| Integritas SQLite | OK |
-| Judul kosong | 0 |
-| URL kosong | 0 |
-| Tanggal kosong | 0 |
-| `cleaned_text` kosong | 0 |
-| `processed_text` kosong | 0 |
-| URL duplikat | 0 |
+Data berita disimpan menggunakan SQLite pada database proyek.
 
-Seluruh pemeriksaan tersebut dilakukan secara read-only sehingga tidak mengubah database.
+Pemeriksaan database yang tercatat pada 25 November 2026 menunjukkan:
 
-**Hasil eksekusi otomatisasi produksi pada 25 November 2026:**
+- Total 2.935 artikel.
+- ANTARA: 562 artikel.
+- CNA Indonesia: 136 artikel.
+- CNN Indonesia: 1.079 artikel.
+- Tempo Nasional: 70 artikel.
+- detikNews: 1.088 artikel.
 
-- Task Scheduler menjalankan tugas yang terlewat setelah komputer kembali aktif dengan `StartWhenAvailable=True`.
-- Empat sumber RSS berhasil diproses.
-- ANTARA mengalami `ConnectTimeout` ketika mencoba menghubungi server RSS.
-- Sebanyak 216 artikel baru berhasil ditambahkan dari sumber yang berhasil diproses.
-- Sebanyak 54 artikel dikenali sebagai duplikat.
-- Preprocessing berhasil memeriksa 2.935 artikel.
-- Sebanyak 478 artikel diperbarui pada tahap preprocessing.
-- Tidak ditemukan teks kosong setelah preprocessing.
-- Exit code akhir pipeline adalah 1 karena terdapat satu sumber RSS yang gagal.
+Pemeriksaan integritas SQLite dinyatakan OK pada audit tersebut. Kolom penting seperti judul, URL, tanggal, cleaned_text, dan processed_text tidak ditemukan kosong pada pemeriksaan yang dicatat. Duplikasi URL juga tidak ditemukan.
 
-Dengan demikian, eksekusi produksi tersebut dikategorikan sebagai keberhasilan parsial. Pengambilan berita dari empat sumber dan preprocessing berhasil, tetapi pengambilan dari ANTARA masih memerlukan penanganan koneksi lebih lanjut.
+Angka ini merupakan snapshot audit pada tanggal tersebut dan tidak boleh dianggap sebagai jumlah database terbaru tanpa pemeriksaan ulang.
 
-**Batasan data:** Data RSS yang dikumpulkan umumnya berisi judul dan ringkasan, bukan selalu isi artikel lengkap. Distribusi tanggal juga belum merata sehingga analisis tren jangka panjang masih membutuhkan validasi data lebih lanjut.
+### 3.3 Hasil Pengambilan Data
 
-### 2.3 Preprocessing Teks
+Pada salah satu proses produksi tanggal 25 November 2026:
 
-- Preprocessing teks bahasa Indonesia menggunakan Sastrawi telah dibuat.
-- Pembersihan teks mencakup penghapusan elemen HTML, normalisasi, tokenisasi, stopword removal, dan stemming.
-- Penambahan stopword dilakukan untuk mengurangi kata umum yang kurang memberikan informasi.
-- Eksperimen Protected Terms dilakukan untuk mempertahankan kata penting yang dapat berubah makna akibat stemming.
-- Kata yang dilindungi dalam eksperimen meliputi `pemerintah`, `asian`, `tersangka`, dan `pelaku`.
-- Hasil pemeriksaan menunjukkan kata-kata tersebut berhasil dipertahankan dalam teks hasil preprocessing.
-- Pengujian preprocessing pada salinan database menunjukkan hasil yang konsisten dan idempotent.
-- Audit produksi terakhir menunjukkan seluruh 2.935 artikel memiliki `cleaned_text` dan `processed_text` yang terisi.
+- Empat sumber berhasil diproses.
+- ANTARA mengalami ConnectTimeout.
+- Sebanyak 216 artikel baru berhasil dimasukkan.
+- Sebanyak 54 artikel terdeteksi sebagai duplikat.
+- Proses preprocessing memeriksa 2.935 artikel.
+- Sebanyak 478 artikel diperbarui pada proses tersebut.
+- Tidak ditemukan teks hasil preprocessing yang kosong pada pemeriksaan terkait.
 
-Eksperimen Protected Terms masih menjadi kandidat preprocessing yang perlu dievaluasi lebih lanjut melalui stabilitas dan kualitas pengelompokan topik.
+Proses tersebut merupakan keberhasilan parsial karena satu sumber mengalami kegagalan koneksi. Exit code proses tercatat 1.
 
-### 2.4 Pemodelan Topik BERTopic
+Pengujian terpisah pada database uji melalui Task Scheduler tercatat selesai dengan exit code 0.
 
-Model menggunakan embedding `paraphrase-multilingual-MiniLM-L12-v2` dan BERTopic dengan `min_topic_size=5`.
+### 3.4 Penjadwalan
 
-Hasil eksperimen utama pada 774 artikel:
+Pengambilan berita dijadwalkan melalui Windows Task Scheduler dengan nama:
 
-| Pengujian | Topik | Outlier | C_v |
+`News Trend Daily Fetch`
+
+Pengaturan yang tercatat meliputi:
+
+- StartWhenAvailable: True
+- WakeToRun: False
+- DisallowStartIfOnBatteries: True
+- StopIfGoingOnBatteries: True
+
+Log proses pengambilan data disimpan melalui `logs/fetch_news.log`.
+
+### 3.5 Preprocessing
+
+Preprocessing teks bahasa Indonesia menggunakan Sastrawi.
+
+Tahapan yang dikembangkan meliputi:
+
+1. Pembersihan HTML.
+2. Normalisasi teks.
+3. Tokenisasi.
+4. Penghapusan stopword.
+5. Stemming.
+
+Sejumlah istilah dilindungi agar tidak hilang pada proses preprocessing:
+
+- pemerintah
+- asian
+- tersangka
+- pelaku
+
+Pemeriksaan juga pernah dilakukan untuk memastikan istilah tersebut tetap dipertahankan dan proses preprocessing bersifat idempotent pada database pengujian.
+
+## 4. Eksperimen Topic Modeling
+
+### 4.1 Eksperimen Awal
+
+Eksperimen awal dilakukan pada 774 artikel untuk membandingkan konfigurasi preprocessing.
+
+Hasil yang tercatat:
+
+| Konfigurasi | Jumlah topik | Outlier | C_v |
 |---|---:|---:|---:|
-| Model utama | 31 | 186 | 0,5309 |
-| Protected Terms | 34 | 216 | 0,5511 |
+| Main | 31 | 186 | 0.5309 |
+| Protected Terms | 34 | 216 | 0.5511 |
 
-Nilai C_v merupakan hasil evaluasi eksploratif dan belum menjadi bukti tunggal bahwa suatu model lebih baik. Perbandingan lanjutan juga telah dilakukan menggunakan evaluasi silang pada dua versi preprocessing.
+Nilai C_v digunakan sebagai salah satu indikator koherensi topik pada eksperimen tersebut. Nilai ini bukan bukti langsung bahwa seluruh topik sudah akurat.
 
-Hasil evaluasi silang:
+Pemeriksaan manual juga menunjukkan bahwa beberapa topik masih memiliki campuran kategori atau beberapa peristiwa yang berbeda. Karena itu, evaluasi tidak hanya mengandalkan nilai koherensi.
 
-- Model utama pada teks standar: 0,5352.
-- Protected Terms pada teks standar: 0,5504.
-- Model utama pada teks Protected Terms: 0,5267.
-- Protected Terms pada teks Protected Terms: 0,5555.
+### 4.2 Pengujian Artikel Baru
 
-Protected Terms memperoleh nilai koherensi lebih tinggi dalam pengujian tersebut. Namun, hasilnya masih perlu diperiksa melalui evaluasi kualitas kelompok topik dan pengujian stabilitas model.
+Pengujian transformasi pada 270 artikel menghasilkan:
 
-### 2.5 Pengujian Artikel Baru
+- 244 artikel berhasil memperoleh penetapan topik.
+- 26 artikel menjadi outlier.
+- Coverage tercatat 90,37%.
 
-Sebanyak 270 artikel baru telah diproses menggunakan preprocessing Protected Terms dan diuji menggunakan model yang telah dilatih sebelumnya melalui `transform()`.
+Artikel yang berhasil diproses tersebar pada 33 topik yang telah tersedia.
 
-Hasil pengujian:
+Coverage menunjukkan proporsi artikel yang memperoleh penetapan topik pada pengujian tersebut, bukan ukuran akurasi klasifikasi.
 
-| Keterangan | Jumlah |
+## 5. BERTopic V2.1 Final
+
+Model final dikembangkan dan dijalankan pada lingkungan NLP Fatih.
+
+Snapshot hasil yang tercatat:
+
+| Metrik | Hasil |
 |---|---:|
-| Artikel diuji | 270 |
-| Mendapat penempatan topik | 244 |
-| Outlier | 26 |
-| Assignment coverage | 90,37% |
+| Total artikel database | 5.745 |
+| Dokumen unik yang digunakan | 5.740 |
+| Jumlah topik | 89 |
+| Artikel terklasifikasi | 3.896 |
+| Outlier | 1.849 |
+| Persentase artikel terklasifikasi | 67,82% |
+| Persentase outlier | 32,18% |
 
-Artikel baru berhasil ditempatkan pada 33 topik yang telah tersedia dalam model.
+Lokasi model:
 
-Assignment coverage menunjukkan cakupan penempatan artikel, bukan akurasi atau ketepatan klasifikasi topik. Oleh karena itu, pemeriksaan manual terhadap kelompok artikel tetap diperlukan.
+`models/bertopic_v21_final_20261208_103353`
 
-### 2.6 Audit Kualitas Topik
+Lokasi output:
 
-Pemeriksaan manual terhadap hasil pengelompokan menemukan beberapa kelompok yang masih bercampur, sementara kelompok lainnya menunjukkan kesamaan tema atau peristiwa yang cukup jelas.
+`outputs/bertopic_v21_final_20261208_103353`
 
-Beberapa temuan:
+Snapshot tersebut merupakan hasil pemodelan pada data yang tersedia ketika proses dijalankan. Model dan hasil tersebut tidak otomatis berubah ketika artikel baru masuk ke database.
 
-- Topic 0 dan Topic 1 masih menunjukkan pencampuran tema.
-- Topic 5 cenderung mengelompokkan berbagai jenis berita olahraga.
-- Topic 9 memiliki kelompok berita kecelakaan dan kriminal dengan beberapa peristiwa berbeda.
-- Topic 15 menunjukkan indikasi pengelompokan berdasarkan format berita karena sebagian besar judul diawali `VIDEO`.
-- Topic 17 relatif konsisten pada tema bencana dan cuaca.
-- Topic 22 relatif konsisten pada tema ekonomi.
+## 6. Topic Tracking V2.1
 
-Audit ini menjadi dasar perbaikan dan evaluasi model berikutnya. Pengelompokan berdasarkan tema luas tidak selalu berarti seluruh artikel membahas peristiwa yang sama.
+Topic Tracking digunakan untuk mengamati perubahan jumlah artikel pada masing-masing topik berdasarkan tanggal.
 
-### 2.7 Eksperimen Prefix Judul
-
-Pemeriksaan prefix pada hasil prediksi 244 artikel menemukan:
-
-- 15 judul dengan prefix `VIDEO`.
-- 4 judul dengan prefix `FOTO`.
-
-Eksperimen BERTopic Protected Terms tanpa prefix kemudian dijalankan pada 774 artikel dengan konfigurasi yang sama.
-
-Hasil eksperimen:
-
-| Keterangan | Hasil |
-|---|---:|
-| Dokumen | 774 |
-| Prefix dihapus | 0 |
-| Topik | 29 |
-| Outlier | 174 |
-| Persentase outlier | 22,48% |
-
-Tidak ditemukan prefix yang dapat dihapus pada `processed_text`. Dengan demikian, eksperimen ini belum dapat digunakan untuk menyimpulkan bahwa penghapusan prefix meningkatkan kualitas topik.
-
-Pemeriksaan lanjutan diperlukan untuk mengetahui apakah prefix hanya terdapat pada judul dan apakah judul ikut diproses dalam teks yang digunakan model.
-
-## 3. Pekerjaan yang Sedang Berlangsung
-
-- Menuntaskan evaluasi kualitas dan pencampuran kelompok topik.
-- Memeriksa perbedaan teks judul, ringkasan, dan `processed_text`.
-- Menentukan pendekatan preprocessing yang paling sesuai berdasarkan hasil evaluasi.
-- Mengevaluasi konsistensi dan stabilitas hasil BERTopic.
-- Menangani dan mengevaluasi kegagalan koneksi sementara pada sumber RSS.
-- Merapikan dokumentasi implementasi dan hasil pengujian Data Engineering.
-- Mengevaluasi hasil Topic Tracking dan menuntaskan Event Tracking serta Trend Detection.
-
-## 4. Rencana Pengembangan Berikutnya
-
-### Kualitas Data dan Preprocessing
-
-- Memperbaiki kualitas dan pemerataan data historis.
-- Memvalidasi tanggal publikasi dan kelengkapan teks.
-- Meninjau penggunaan judul dan ringkasan dalam preprocessing.
-- Menentukan perlakuan terhadap prefix dan format berita.
-- Memastikan proses pengambilan berita dan preprocessing berjalan konsisten.
-
-### Analisis Topik dan Peristiwa
-
-- Mengevaluasi dan menyempurnakan Topic Tracking yang telah diimplementasikan.
-- Mengembangkan Event Tracking untuk membedakan peristiwa tertentu dalam kelompok topik yang lebih luas.
-- Mengembangkan Trend Detection berdasarkan indikator temporal yang terdefinisi.
-- Melakukan evaluasi hasil analisis menggunakan data yang telah divalidasi.
-
-### Integrasi Sistem
-
-- Mengembangkan dashboard web.
-- Mengintegrasikan pengumpulan data, preprocessing, pemodelan topik, dan analisis tren.
-- Mengevaluasi kebutuhan Apache Spark untuk pemrosesan data berskala besar.
-- Mempertimbangkan AI Summary/RAG sebagai komponen pendukung setelah fondasi analisis selesai.
-
-## 5. Batasan dan Catatan Evaluasi
-
-- Dataset saat ini terutama memanfaatkan judul dan ringkasan RSS, bukan selalu isi artikel lengkap.
-- Distribusi tanggal publikasi belum merata.
-- Ketersediaan sumber RSS bergantung pada jaringan dan layanan masing-masing portal berita.
-- Nilai coherence tidak secara langsung menunjukkan akurasi pengelompokan.
-- Assignment coverage bukan ukuran ketepatan prediksi.
-- Beberapa kelompok topik masih memerlukan perbaikan.
-- Topic Tracking telah diimplementasikan. Event Tracking masih dalam tahap audit kualitas, sedangkan Trend Detection masih perlu dikembangkan.
-- Dashboard web dan integrasi Apache Spark masih dalam tahap pengembangan atau evaluasi kebutuhan.
-- Pengujian otomatisasi pada database pengujian berhasil, sedangkan eksekusi produksi terakhir masih mengalami kegagalan koneksi pada satu sumber RSS.
-
-## 6. Status Keseluruhan
-
-Proyek telah memiliki fondasi pengumpulan data, penyimpanan, preprocessing, pemodelan BERTopic, serta eksperimen dan evaluasi awal.
-
-Pada sisi Data Engineering, pengambilan berita dari lima sumber RSS, penyimpanan SQLite, preprocessing, validasi data, dan penjadwalan otomatis telah diimplementasikan. Audit terakhir menunjukkan database produksi memiliki 2.935 artikel dengan integritas SQLite baik, tanpa data teks kosong dan tanpa URL duplikat.
-
-Walaupun fondasi tersebut telah berjalan, penanganan kegagalan koneksi sumber RSS, evaluasi model, Topic Tracking, Event Tracking, Trend Detection, dan integrasi dashboard masih memerlukan penyelesaian.
-
-Hasil yang diperoleh saat ini belum dinyatakan sebagai hasil final penelitian. Setiap permasalahan kualitas data, preprocessing, pemodelan, dan integrasi akan ditinjau serta diselesaikan sebelum sistem dinyatakan selesai.
-
-Dokumen ini diperbarui mengikuti perkembangan implementasi dan hasil pengujian berikutnya.
-
-
-## 7. Perkembangan NLP per 8 Desember 2026
-
-### 7.1 Pemodelan Topik BERTopic V2.1 Final
-
-- Pemodelan dilakukan menggunakan 5.740 dokumen unik dari dataset terbaru.
-- Menghasilkan 89 topik.
-- Sebanyak 3.896 artikel memperoleh penempatan topik (67,82%), sedangkan 1.849 artikel menjadi outlier (32,18%).
-- Model disimpan di `models/bertopic_v21_final_20261208_103353`.
-- Hasil eksperimen disimpan di `outputs/bertopic_v21_final_20261208_103353`.
-- Database produksi tidak diperbarui oleh proses pelatihan ini.
-- Hasil BERTopic V1, V2, dan eksperimen V2.1 sebelumnya tetap dipertahankan sebagai riwayat eksperimen.
-
-### 7.2 Topic Tracking
-
-- Topic Tracking telah diimplementasikan menggunakan hasil klasifikasi BERTopic V2.1 Final.
-- Menghasilkan 1.466 baris data harian yang mencakup 89 topik dan 48 tanggal.
-- Periode data: 23 Agustus hingga 7 Desember 2026.
-- Sebanyak 3.896 artikel terklasifikasi digunakan dalam analisis.
-- Validasi jumlah artikel, tanggal, dan konsistensi data telah dilakukan.
-- Hasil disimpan di `outputs/topic_tracking_v21_20261208_103944`.
-
-### 7.3 Event Tracking
-
-- Eksperimen Event Tracking V1 hingga V5 telah dilakukan untuk mengevaluasi pengelompokan artikel berdasarkan peristiwa.
-- Eksperimen mencakup pendekatan berbasis kemunculan tren topik, kemiripan teks, embedding semantik, dan kombinasi beberapa fitur kemiripan.
-- V5 menggunakan 1.398 artikel sebagai kumpulan kandidat global dan menghasilkan 28.382 pasangan kandidat.
-- Hasil V5 terdiri atas 146 event family dan 100 sub-event.
-- Sebanyak 500 artikel masuk ke dalam event family, dengan 272 artikel di antaranya ditempatkan pada sub-event.
-- Sebanyak 228 artikel merupakan anggota family yang belum masuk ke sub-event, sedangkan 898 artikel belum terklasifikasi.
-- Hasil disimpan di `outputs/event_tracking_v5_20261208_112620`.
-- Audit manual masih diperlukan untuk memeriksa penggabungan peristiwa yang berbeda, pemisahan peristiwa yang sebenarnya berkaitan, dan artikel yang belum terklasifikasi.
-- V5 belum ditetapkan sebagai metode final penelitian.
-
-### 7.4 Keamanan dan Konsistensi Data
-
-- Eksperimen NLP menggunakan database sebagai sumber data dan tidak mengubah isi database.
-- Model BERTopic sebelumnya dan seluruh hasil eksperimen V1 hingga V5 tetap dipertahankan.
-- Hasil eksperimen disimpan dalam direktori output terpisah agar dapat ditinjau dan dibandingkan.
-- Dataset NLP terbaru mencatat 5.745 artikel dalam database, dengan 5.740 dokumen unik yang digunakan dalam pemodelan. Angka ini merupakan snapshot yang berbeda dan lebih baru daripada audit Data Engineering pada 25 November 2026 yang dicatat pada bagian sebelumnya.
-
-### 7.5 Pekerjaan Lanjutan NLP
-
-- Menuntaskan audit kualitas Event Tracking dan menentukan metode final berdasarkan hasil evaluasi.
-- Memperbaiki pemisahan event family dan sub-event agar peristiwa berbeda tidak tergabung secara keliru.
-- Mengembangkan Trend Detection berdasarkan hasil Topic Tracking dan Event Tracking.
-- Menyiapkan integrasi hasil NLP dengan dashboard.
-- Mempertahankan AI Summary/RAG sebagai komponen tambahan, bukan bagian inti yang menggantikan fondasi Data Engineering dan NLP.
-
-
----
-
-## 8. Finalisasi NLP, Integrasi Topic-Event, dan Serah-Terima
-
-**Pembaruan: 15 Desember 2026**
-
-Bagian ini melanjutkan riwayat progres sebelumnya. Catatan historis pada bagian terdahulu tetap dipertahankan.
-
-### 8.1 BERTopic V2.1 Final
-
-- Database snapshot yang digunakan berisi 5.745 artikel.
-- Dokumen unik yang digunakan dalam pemodelan: 5.740.
-- Jumlah topik yang terbentuk: 89.
-- Artikel terklasifikasi: 3.896.
-- Artikel outlier: 1.849.
-- Persentase artikel terklasifikasi: 67,82%.
-- Persentase outlier: 32,18%.
-- Model tersimpan di `models/bertopic_v21_final_20261208_103353`.
-- Keluaran tersimpan di `outputs/bertopic_v21_final_20261208_103353`.
-- Database sumber tidak diperbarui oleh proses pemodelan ini.
-
-### 8.2 Topic Tracking
-
-Keluaran Topic Tracking V2.1 berada di:
-
-`outputs/topic_tracking_v21_20261208_103944`
-
-Hasil audit:
+Hasil yang tercatat:
 
 - 3.896 artikel terklasifikasi.
 - 89 topik.
-- 48 tanggal publikasi teramati.
-- 1.466 baris pencatatan harian.
-- Rentang tanggal 23 Agustus 2026 sampai 7 Desember 2026.
-- Tidak ditemukan tanggal publikasi tidak valid pada data yang diperiksa.
+- 48 tanggal pengamatan.
+- 1.466 baris data harian.
+- Periode 23 Agustus sampai 7 Desember 2026.
+
+Lokasi output:
+
+`outputs/topic_tracking_v21_20261208_103944`
 
 File utama:
 
 - `topic_daily_tracking.csv`
 - `topic_tracking_summary.csv`
 
-### 8.3 Event Tracking V5 sampai V8
+## 7. Event Tracking
 
-Pengembangan Event Tracking dilakukan bertahap melalui V5, V6, V7, dan V8.
+### 7.1 Pengembangan Versi
 
-Keluaran final yang digunakan adalah:
+Event Tracking dikembangkan melalui beberapa versi eksperimen, mulai dari V1 hingga V8.
 
-`outputs/event_tracking_v8_20261214_101115`
+Versi-versi tersebut digunakan untuk mengevaluasi pengelompokan artikel berdasarkan keterkaitan peristiwa dan subperistiwa.
 
-Hasil audit V8:
+### 7.2 Hasil Eksperimen V5
 
-| Keterangan | Jumlah |
+Hasil V5 yang tercatat:
+
+- 1.398 artikel kandidat.
+- 28.382 pasangan kandidat.
+- 146 keluarga peristiwa.
+- 100 subperistiwa.
+- 500 artikel anggota keluarga.
+- 272 artikel dengan subperistiwa.
+- 228 anggota keluarga tanpa subperistiwa.
+- 898 artikel belum terklasifikasi ke keluarga peristiwa.
+
+### 7.3 Hasil Final V8
+
+Event Tracking V8 menghasilkan:
+
+| Metrik | Hasil |
 |---|---:|
 | Artikel kandidat | 1.398 |
 | ID artikel unik | 1.398 |
-| Artikel anggota family | 500 |
-| Artikel dengan sub-event | 378 |
-| Artikel tanpa sub-event | 1.020 |
-| Event family | 117 |
-| Sub-event | 121 |
+| Anggota keluarga peristiwa | 500 |
+| Artikel dengan subperistiwa | 378 |
+| Artikel tanpa subperistiwa | 1.020 |
+| Keluarga peristiwa | 117 |
+| Subperistiwa | 121 |
 
-Status assignment:
+Status artikel pada hasil V8:
 
-- `assigned_to_subevent`: 378 artikel.
-- `family_member_unclustered`: 122 artikel.
-- `unclassified`: 898 artikel.
+| Status | Jumlah |
+|---|---:|
+| assigned_to_subevent | 378 |
+| family_member_unclustered | 122 |
+| unclassified | 898 |
 
-Audit memastikan ID artikel unik, konsistensi hubungan family dan sub-event, kesesuaian ringkasan jumlah artikel, serta konsistensi metadata V8 dengan CSV hasil.
+Tiga subperistiwa singleton dipertahankan pada hasil final.
 
-Tiga sub-event singleton masih dipertahankan sebagai hasil proses. Keberadaannya tidak otomatis berarti kesalahan.
+Lokasi output:
 
-### 8.4 Integrasi Topic Tracking dan Event Tracking
+`outputs/event_tracking_v8_20261214_101115`
 
-Script:
+## 8. Integrasi Topic dan Event
+
+Integrasi dilakukan menggunakan script:
 
 `nlp/integrate_topic_event_v1.py`
 
-Keluaran:
+Lokasi hasil:
 
 `outputs/integration_v1_20261214_102239`
 
-Hasil integrasi:
+Ringkasan pemeriksaan integrasi:
 
-- 5.745 baris artikel.
-- 5.745 ID artikel unik.
-- 1.398 artikel masuk cakupan kandidat Event Tracking.
-- 500 artikel memiliki event family.
-- 378 artikel memiliki sub-event.
-- 3.896 artikel terklasifikasi topik.
-- 1.849 artikel merupakan outlier BERTopic.
-- Tidak ditemukan ketidaksesuaian `topic_id` pada pencocokan data Event Tracking dengan data topik.
+| Metrik | Hasil |
+|---|---:|
+| Total baris | 5.745 |
+| ID artikel unik | 5.745 |
+| Kandidat Event Tracking | 1.398 |
+| Anggota keluarga peristiwa | 500 |
+| Artikel dengan subperistiwa | 378 |
+| Artikel terklasifikasi topik | 3.896 |
+| Artikel outlier | 1.849 |
+| Ketidaksesuaian topic_id yang ditemukan | 0 |
 
-File utama:
+File keluaran utama:
 
 - `integrated_article_assignments.csv`
 - `topic_event_summary.csv`
@@ -376,86 +274,169 @@ File utama:
 - `event_subevent_summary.csv`
 - `integration_metadata.json`
 
-**Catatan:** 4.347 artikel di luar cakupan kandidat Event Tracking tidak boleh ditafsirkan sebagai artikel yang dipastikan bukan peristiwa.
+Sebanyak 4.347 artikel berada di luar cakupan kandidat Event Tracking pada proses tersebut. Kondisi ini tidak berarti seluruh artikel tersebut dipastikan bukan merupakan berita tentang peristiwa.
 
-### 8.5 Trend Analysis V2
+## 9. Trend Analysis V2
+
+Trend Analysis V2 digunakan sebagai versi analisis tren yang menjadi acuan hasil terbaru yang tercatat. Script lama `trend_analysis.py` merupakan versi legacy.
 
 Script:
 
 `nlp/trend_analysis_v2.py`
 
-Keluaran:
+Lokasi output:
 
 `outputs/trend_analysis_v2_20261214_102740`
 
-Trend Analysis V2 menggunakan Topic Tracking V2.1 sebagai sumber data utama.
+Ringkasan hasil:
 
-Hasil audit:
+| Metrik | Hasil |
+|---|---:|
+| Jumlah topik | 89 |
+| Hari kalender | 107 |
+| Baris data harian | 9.523 |
+| Artikel terklasifikasi | 3.896 |
+| Tanggal pengamatan | 48 |
+| Periode | 23 Agustus–7 Desember 2026 |
 
-- 89 topik.
-- 107 hari kalender.
-- 9.523 baris harian setelah tanggal yang tidak memiliki artikel diisi dengan nilai nol.
-- 3.896 artikel terklasifikasi.
-- 48 tanggal dengan data teramati.
-- Rentang 23 Agustus 2026 sampai 7 Desember 2026.
-- Tidak ditemukan duplikasi kombinasi tanggal dan topik.
-- Nilai rolling average tidak memiliki nilai kosong pada hasil yang diperiksa.
+Pemeriksaan yang tercatat menunjukkan tidak ada kombinasi tanggal dan topik yang duplikat, serta kolom rolling average tidak memiliki nilai null.
 
 File utama:
 
 - `topic_trend_daily.csv`
 - `topic_trend_summary.csv`
 
-Script `nlp/trend_analysis.py` merupakan pipeline lama. Untuk hasil tren final yang didokumentasikan di bagian ini, gunakan `trend_analysis_v2.py`.
+## 10. Serah Terima Hasil NLP
 
-### 8.6 File Utama untuk Dashboard
+Paket serah terima hasil NLP disiapkan untuk mendukung integrasi dengan dashboard.
 
-Dataset utama tingkat artikel:
+Informasi handoff yang tercatat:
 
-`outputs/integration_v1_20261214_102239/integrated_article_assignments.csv`
+- Database snapshot berisi 5.745 artikel.
+- 5.745 ID artikel unik.
+- 1.398 kandidat Event Tracking.
+- 0 event ID yang hilang pada pemeriksaan metadata terkait.
+- 1.849 artikel outlier topik.
+- 3.896 artikel terklasifikasi topik.
+- 500 anggota keluarga peristiwa.
+- 378 artikel dengan subperistiwa.
+- 117 keluarga peristiwa.
+- 121 subperistiwa.
 
-Ringkasan topik dan peristiwa:
+Paket:
 
-- `topic_event_summary.csv`
-- `event_daily_summary.csv`
-- `event_family_summary.csv`
-- `event_subevent_summary.csv`
+`transfer/fatih_handoff_20261215.zip`
 
-Data tren:
+Paket tersebut tercatat berisi 21 file.
 
-- `outputs/trend_analysis_v2_20261214_102740/topic_trend_daily.csv`
-- `outputs/trend_analysis_v2_20261214_102740/topic_trend_summary.csv`
+Metadata handoff menyatakan database, model, dan output sebelumnya tidak diubah oleh proses penyiapan paket.
 
-Data Topic Tracking:
+Database snapshot dari proses dan lingkungan yang berbeda harus diperiksa asal-usul, skema, ID, URL, tanggal, dan riwayatnya sebelum dipakai untuk menggantikan database utama. Snapshot tidak boleh langsung menimpa database utama tanpa pemeriksaan.
 
-- `outputs/topic_tracking_v21_20261208_103944/topic_daily_tracking.csv`
-- `outputs/topic_tracking_v21_20261208_103944/topic_tracking_summary.csv`
+## 11. Dashboard NewsScope
 
-Keluaran Event Tracking V8:
+### 11.1 Implementasi
 
-- `outputs/event_tracking_v8_20261214_101115/event_article_assignments_v8.csv`
-- `outputs/event_tracking_v8_20261214_101115/event_families_v8.csv`
-- `outputs/event_tracking_v8_20261214_101115/event_subevents_v8.csv`
+Dashboard dikembangkan oleh Ariyandi Maulana Putra pada branch:
 
-### 8.7 Status Data dan Batasan Demonstrasi
+`feature/ariyandi-dashboard`
 
-Snapshot NLP terakhir menggunakan data sampai **7 Desember 2026**.
+Commit implementasi dashboard:
 
-Dashboard harus menampilkan tanggal terakhir data dan waktu pembaruan proses. Hasil snapshot tidak boleh ditampilkan seolah-olah merupakan berita real-time.
+`8d76559 feat(dashboard): add NewsScope dashboard and API backend`
 
-Pengambilan berita baru tidak otomatis memperbarui hasil BERTopic, Topic Tracking, Event Tracking, dan Trend Analysis. Pembaruan analisis memerlukan proses pipeline yang sesuai.
+Perubahan dashboard telah digabungkan ke `main` melalui Pull Request #7.
 
-Database, model, backup, dan keluaran eksperimen tetap dipertahankan. Tidak ada kebutuhan untuk mengulang eksperimen yang sudah lolos audit hanya untuk memperbarui dokumentasi.
+File utama:
 
-### 8.8 Status Pekerjaan
+- `dashboard-backend/app/main.py`
+- `dashboard-backend/requirements.txt`
+- `dashboard-frontend/index.html`
+- `dashboard-frontend/style.css`
+- `dashboard-frontend/app.js`
 
-Implementasi inti NLP dan integrasi analisis telah selesai pada tingkat keluaran yang diaudit.
+### 11.2 Backend API
 
-Pekerjaan yang masih diperlukan:
+Endpoint yang dikembangkan:
 
-1. Menyelesaikan pemeriksaan dokumentasi dan perubahan Git.
-2. Menyiapkan paket keluaran terpilih untuk serah-terima.
-3. Memastikan paket dapat digunakan oleh anggota tim dashboard.
-4. Melanjutkan pekerjaan dashboard dan integrasi oleh Ariyandi.
+| Endpoint | Fungsi |
+|---|---|
+| `/api/health` | Pemeriksaan kesehatan backend |
+| `/api/status` | Status ketersediaan data |
+| `/api/summary` | Ringkasan data |
+| `/api/topics` | Data topik |
+| `/api/topic-evolution` | Evolusi topik |
+| `/api/events` | Data peristiwa |
+| `/api/trends` | Data tren |
+| `/api/news` | Daftar berita |
 
-Bagian ini mencatat status implementasi dan hasil audit, bukan klaim bahwa seluruh sistem Capstone telah selesai.
+### 11.3 Pemeriksaan Dashboard
+
+Pemeriksaan yang tercatat pada laptop pengembangan mencakup:
+
+- Pemeriksaan sintaks Python.
+- Pemeriksaan sintaks JavaScript.
+- Pemeriksaan respons endpoint.
+- Pemeriksaan navigasi frontend.
+- Pemeriksaan penyajian halaman melalui FastAPI.
+- Pemeriksaan kondisi ketika database atau file output belum tersedia.
+- Pemeriksaan respons HTTP untuk halaman dan aset frontend.
+
+Pada pemeriksaan kondisi data kosong, backend melaporkan database dan sejumlah file output belum tersedia, status belum siap, ringkasan bernilai nol, dan tanggal terbaru bernilai null.
+
+Hal tersebut merupakan pengujian kondisi data kosong, bukan bukti bahwa seluruh keluaran NLP telah berhasil ditampilkan melalui dashboard.
+
+### 11.4 Status Peran Dashboard
+
+Implementasi frontend dan backend dashboard telah dikembangkan dan pemeriksaan dasar sebelumnya telah dilakukan.
+
+Dengan demikian, pekerjaan pengembangan dashboard pada pembagian peran Ariyandi telah diselesaikan pada tingkat implementasi yang tercatat.
+
+Namun, validasi dashboard menggunakan database dan seluruh keluaran NLP hasil final tetap perlu dilakukan pada proses integrasi akhir.
+
+## 12. Integrasi dan Pembaruan Data
+
+Penting untuk membedakan tiga hal berikut:
+
+1. **Pengambilan berita berkala:** sistem mengambil artikel baru dari RSS sesuai jadwal atau ketika pipeline dijalankan.
+2. **Pembaruan hasil analisis:** artikel baru perlu diproses dan hasil Topic Tracking, Event Tracking, serta Trend Analysis perlu diperbarui.
+3. **Pembaruan dashboard:** dashboard perlu membaca keluaran terbaru agar berita dan hasil analisis yang ditampilkan sesuai dengan kondisi data.
+
+Pengambilan RSS saja tidak otomatis memperbarui semua hasil NLP dan dashboard.
+
+Model BERTopic final yang sudah disimpan dapat digunakan untuk inferensi artikel baru apabila pipeline inferensi dan pembaruan output telah disiapkan. Pelatihan ulang model merupakan proses terpisah dan tidak perlu dilakukan setiap kali ada artikel baru.
+
+Karena itu, sistem belum boleh disebut realtime end-to-end sebelum alur pengambilan berita, preprocessing, penyimpanan, inferensi, pembaruan analisis, backend, dan dashboard diuji secara menyeluruh.
+
+## 13. Checklist Validasi Akhir
+
+Pemeriksaan berikut perlu dipastikan sebelum demonstrasi final:
+
+- [ ] Memastikan database yang digunakan merupakan database yang benar.
+- [ ] Memastikan keluaran BERTopic dan NLP tersedia.
+- [ ] Memastikan file Topic Tracking tersedia.
+- [ ] Memastikan file Event Tracking tersedia.
+- [ ] Memastikan file integrasi Topic-Event tersedia.
+- [ ] Memastikan file Trend Analysis V2 tersedia.
+- [ ] Memastikan backend membaca lokasi file yang benar.
+- [ ] Memastikan endpoint mengembalikan data yang sesuai.
+- [ ] Memastikan dashboard menampilkan data, bukan hanya kondisi kosong.
+- [ ] Memastikan informasi tanggal data ditampilkan dengan benar.
+- [ ] Menguji alur pembaruan artikel baru jika fitur tersebut akan didemonstrasikan.
+- [ ] Memastikan tidak ada proses yang mengubah atau menimpa database dan model utama tanpa backup.
+
+Pengujian yang sebelumnya sudah berhasil tidak perlu diulang tanpa alasan. Pengujian ulang dilakukan apabila ada perubahan kode, konfigurasi, data, atau integrasi yang memang memerlukannya.
+
+## 14. Kesimpulan Progress
+
+Pengembangan proyek telah mencakup pipeline Data Engineering, preprocessing, BERTopic, Topic Tracking, Event Tracking, integrasi Topic-Event, Trend Analysis V2, serta dashboard NewsScope.
+
+Pembagian peran Data Engineering, NLP, dan Dashboard telah menghasilkan komponen utama yang dapat dilanjutkan ke tahap integrasi.
+
+Fokus pekerjaan berikutnya adalah memastikan dashboard membaca database dan keluaran NLP yang benar, memvalidasi hasil pada tampilan web, serta menguji pembaruan data secara terkontrol.
+
+Status realtime end-to-end hanya dapat dinyatakan setelah seluruh alur pembaruan tersebut berhasil diuji.
+
+---
+
+**Dokumen progress proyek NewsScope**
