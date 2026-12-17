@@ -151,13 +151,69 @@ Dashboard memiliki tampilan navigasi untuk menyajikan ringkasan, topik, evolusi 
 
 Jalankan perintah berikut dari direktori utama proyek:
 
-    & ".\dashboard-backend\.venv\Scripts\python.exe" -m uvicorn app.main:app --app-dir ".\dashboard-backend" --host 127.0.0.1 --port 8000
+    & ".\.venv\Scripts\python.exe" -m uvicorn app.main:app --app-dir ".\dashboard-backend" --host 127.0.0.1 --port 8000
 
 Kemudian buka browser:
 
     http://127.0.0.1:8000
 
 Pastikan environment backend dan dependensinya sudah tersedia sebelum menjalankan perintah tersebut.
+
+
+## Integrasi dan Status Data Terbaru (18 Desember 2026)
+
+### Database dan Pengambilan Berita
+
+Pemeriksaan integrasi pada 18 Desember 2026 mencatat:
+
+- 8.959 artikel pada database utama.
+- Tanggal publikasi terbaru yang tercatat: 18 Desember 2026.
+- Proses RSS menambahkan 151 artikel baru.
+- Sebanyak 169 artikel terdeteksi sebagai duplikat.
+- Tidak ada kegagalan sumber pada proses tersebut.
+- Preprocessing incremental memperbarui 151 artikel baru.
+- Pemeriksaan setelah preprocessing menunjukkan tidak ada `cleaned_text` atau `processed_text` kosong.
+
+Pipeline harian menggunakan `data-engineering/preprocess_news_incremental.py` setelah proses pengambilan berita. Script membuat backup database sebelum memperbarui teks artikel baru. Proses ini tidak menjalankan ulang preprocessing seluruh database.
+
+### Prediksi Topik Artikel Baru
+
+Classifier V2 temporal calibrated telah digunakan untuk inferensi artikel baru secara eksperimental.
+
+Keluaran staging gabungan berisi 3.117 prediksi, terdiri dari 2.966 hasil inferensi sebelumnya dan 151 hasil inferensi incremental terbaru.
+
+Prediksi tersebut dibaca backend melalui CSV dan ditampilkan sebagai informasi classifier yang terpisah dari penetapan topik historis BERTopic.
+
+**Batasan penting:**
+- Classifier berstatus eksperimental, bukan pengganti hasil BERTopic historis.
+- Prediksi classifier tidak ditulis ke kolom `topic_id` database.
+- Artikel yang belum memiliki analisis historis tetap ditandai belum dianalisis pada bagian topik historis.
+- Prediksi yang memerlukan review tidak boleh diperlakukan sebagai hasil klasifikasi final.
+- Hasil prediksi classifier tidak otomatis memperbarui Topic Tracking atau Trend Analysis historis.
+
+Lokasi CSV default classifier:
+`outputs/topic_classifier_v2_merged_staging_20261218_041447/new_article_predictions.csv`
+
+Lokasi tersebut dapat dioverride melalui environment variable `NEWS_CLASSIFIER_PATH`.
+
+### Status Integrasi Dashboard
+
+Backend NewsScope telah diintegrasikan dengan database utama dan keluaran handoff NLP.
+
+Pemeriksaan API pada integrasi 18 Desember 2026 mencatat:
+- 8.959 artikel pada database.
+- 5.745 artikel pada snapshot analisis historis.
+- 3.117 baris prediksi classifier.
+- 1.124 baris yang memerlukan review pada keluaran classifier.
+- 89 topik historis.
+- 117 keluarga peristiwa.
+- 121 subperistiwa.
+- Tanggal data terbaru 18 Desember 2026.
+- Tanggal analisis historis terbaru 7 Desember 2026.
+
+Backend menggunakan koneksi SQLite read-only untuk membaca database. Hasil classifier juga dibaca dari CSV, bukan digunakan untuk mengubah database.
+
+Angka tersebut merupakan hasil pemeriksaan integrasi pada tanggal yang disebutkan, bukan jaminan bahwa data akan selalu sama setelah proses pengambilan berita berikutnya.
 
 ## Struktur Direktori
 
@@ -169,12 +225,14 @@ Struktur utama proyek:
     ├── backups/
     ├── logs/
     ├── models/
-    ├── nlp/
     ├── outputs/
+    ├── data-engineering/
+    │   ├── fetch_news.py
+    │   └── preprocess_news_incremental.py
+    ├── nlp/
     ├── dashboard-backend/
     ├── dashboard-frontend/
     ├── docs/
-    ├── fetch_news.py
     └── README.md
 
 Isi folder dapat berkembang mengikuti hasil integrasi dan pengembangan.
