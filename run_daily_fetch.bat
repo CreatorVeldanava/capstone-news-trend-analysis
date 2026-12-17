@@ -27,6 +27,7 @@ REM ============================================================
 if not exist ".venv\Scripts\python.exe" goto missing_python
 if not exist "data-engineering\fetch_news.py" goto missing_fetch
 if not exist "data-engineering\preprocess_news.py" goto missing_preprocess
+if not exist "data-engineering\preprocess_news_incremental.py" goto missing_incremental
 if not exist "data\news.db" goto missing_database
 
 echo PREFLIGHT CHECK: SEMUA DEPENDENSI TERSEDIA.>> "logs\fetch_news.log"
@@ -51,7 +52,7 @@ REM ============================================================
 echo.>> "logs\fetch_news.log"
 echo [TAHAP 2] PREPROCESSING BERITA>> "logs\fetch_news.log"
 
-".venv\Scripts\python.exe" "data-engineering\preprocess_news.py" >> "logs\fetch_news.log" 2>&1
+".venv\Scripts\python.exe" "data-engineering\preprocess_news_incremental.py" >> "logs\fetch_news.log" 2>&1
 
 set "PREPROCESS_RESULT=%ERRORLEVEL%"
 >> "logs\fetch_news.log" echo Exit code preprocessing: %PREPROCESS_RESULT%
@@ -88,6 +89,10 @@ goto preflight_failed
 
 :missing_preprocess
 set "PREFLIGHT_ERROR=Script preprocess_news.py tidak ditemukan."
+goto preflight_failed
+
+:missing_incremental
+set "PREFLIGHT_ERROR=Script preprocess_news_incremental.py tidak ditemukan."
 goto preflight_failed
 
 :missing_database

@@ -76,6 +76,7 @@
                 </div>
                 <div class="topbar-right">
                     <div class="live-indicator"><span></span> LOCAL ENVIRONMENT</div>
+                    <span class="refresh-status" id="last-refresh">Menunggu data...</span>
                     <button class="refresh-button" id="refresh-button" type="button">
                         <span class="refresh-icon">↻</span><span>Refresh data</span>
                     </button>
@@ -90,9 +91,9 @@
                         <p id="page-description">Pantau dinamika pemberitaan, temukan topik yang berkembang, dan telusuri keterkaitan peristiwa dalam satu ruang analisis.</p>
                     </div>
                     <div class="heading-date">
-                        <span class="date-label">LATEST DATA DATE</span>
+                        <span class="date-label">AKHIR PERIODE ANALISIS</span>
                         <strong id="latest-date">Belum tersedia</strong>
-                        <span class="date-caption">Berdasarkan data yang berhasil dimuat</span>
+                        <span class="date-caption">Batas akhir snapshot analisis historis</span>
                     </div>
                 </section>
 
@@ -152,13 +153,13 @@
                         <article class="stat-card stat-featured">
                             <div class="stat-top"><span class="stat-label">TOTAL ARTICLES</span><span class="stat-symbol">▤</span></div>
                             <strong class="stat-value" id="stat-articles">—</strong>
-                            <span class="stat-foot">Artikel dalam dataset</span>
+                            <span class="stat-foot">Seluruh artikel dalam database, termasuk yang belum dianalisis</span>
                             <div class="stat-spark spark-one"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                         </article>
                         <article class="stat-card">
                             <div class="stat-top"><span class="stat-label">DETECTED TOPICS</span><span class="stat-symbol">⌘</span></div>
                             <strong class="stat-value" id="stat-topics">—</strong>
-                            <span class="stat-foot">Topik hasil pemodelan</span>
+                            <span class="stat-foot">Topik dari snapshot analisis historis</span>
                             <div class="stat-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                         </article>
                         <article class="stat-card">
@@ -206,8 +207,13 @@
                         </article>
                         <article class="panel dataset-panel">
                             <div class="panel-heading"><div><span class="panel-kicker">DATA PROVENANCE</span><h3>Dataset context</h3></div><span class="provenance-mark">NS</span></div>
-                            <div class="dataset-row"><span>Latest publication date</span><strong id="dataset-latest-date">—</strong></div>
+                            <div class="dataset-row"><span>Akhir periode analisis historis</span><strong id="dataset-latest-date">—</strong></div>
                             <div class="dataset-row"><span>Database</span><strong id="dataset-database">Not connected</strong></div>
+                            <div class="dataset-row"><span>Artikel dengan analisis historis</span><strong id="dataset-historical-count">—</strong></div>
+                            <div class="dataset-row"><span>Artikel dengan prediksi classifier (eksperimental)</span><strong id="dataset-classifier-count">—</strong></div>
+                            <div class="dataset-row"><span>Prediksi classifier perlu review</span><strong id="dataset-classifier-review-count">—</strong></div>
+                            <div class="dataset-row"><span>Artikel belum dianalisis</span><strong id="dataset-unanalysed-count">—</strong></div>
+                            <div class="dataset-row"><span>Pengambilan artikel terbaru</span><strong id="dataset-db-fetched-at">Belum tersedia</strong></div>
                             <div class="dataset-row"><span>Data files</span><strong id="dataset-files">Not detected</strong></div>
                             <div class="dataset-row"><span>Last file update (WIB)</span><strong id="dataset-updated-at">Belum tersedia</strong></div>
                             <div class="dataset-note">Informasi ini menjelaskan kondisi sumber data lokal, bukan klaim bahwa berita sedang diperbarui secara real-time.</div>
@@ -216,47 +222,212 @@
                 </section>
 
                 <section class="view-section" id="view-topics">
-                    <div class="section-heading page-section-heading"><div><span class="panel-kicker">NLP / TOPIC MODELING</span><h2>Topic intelligence</h2><p>Daftar topik yang tersedia dari hasil pemodelan berita.</p></div></div>
+                    <div class="section-heading page-section-heading">
+                        <div>
+                            <span class="panel-kicker">NLP / TOPIC MODELING</span>
+                            <h2>Topic intelligence</h2>
+                            <p>Karakteristik 89 topik berdasarkan hasil pemodelan dan Topic Tracking historis.</p>
+                        </div>
+                    </div>
                     <article class="panel table-panel">
-                        <div class="table-toolbar"><div><h3>Detected topics</h3><span>Ringkasan hasil topic modeling</span></div><span class="table-count" id="topic-total-label">TOPIC DATA</span></div>
-                        <div class="table-scroll"><table><thead><tr><th>TOPIC ID</th><th>TOPIC NAME</th><th>ARTICLE COUNT</th><th>STATUS</th></tr></thead><tbody id="topics-table"><tr><td colspan="4" class="table-empty">Menunggu data topik dari API.</td></tr></tbody></table></div>
+                        <div class="table-toolbar">
+                            <div>
+                                <h3>Ringkasan topik terdeteksi</h3>
+                                <span>Diurutkan berdasarkan jumlah artikel dalam data historis.</span>
+                            </div>
+                            <span class="table-count" id="topic-total-label">MEMUAT TOPIK</span>
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>TOPIC ID</th>
+                                        <th>NAMA TOPIK</th>
+                                        <th>TOTAL ARTIKEL</th>
+                                        <th>HARI AKTIF</th>
+                                        <th>JUMLAH SUMBER</th>
+                                        <th>RATA-RATA / HARI</th>
+                                        <th>PUNCAK AKTIVITAS</th>
+                                        <th>PERTAMA TERLIHAT</th>
+                                        <th>TERAKHIR TERLIHAT</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="topics-table">
+                                    <tr><td colspan="9" class="table-empty">Menunggu data topik dari API.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-footnote">
+                            Nama topik ditampilkan dari kata kunci representatif hasil topic modeling, bukan label kategori yang telah diverifikasi manual.
+                            Statistik ini berasal dari snapshot Topic Tracking historis periode 23 Agustus–7 Desember 2026.
+                            Prediksi classifier untuk artikel baru tidak digabungkan ke dalam perhitungan tabel ini.
+                        </div>
                     </article>
                 </section>
 
                 <section class="view-section" id="view-evolution">
                     <div class="section-heading page-section-heading"><div><span class="panel-kicker">TEMPORAL ANALYSIS</span><h2>Topic evolution</h2><p>Perjalanan dan perubahan aktivitas topik dari waktu ke waktu.</p></div><span class="chart-tag">DAILY TRACKING</span></div>
                     <article class="panel chart-panel evolution-full-panel">
-                        <div class="panel-heading"><div><h3>Topic activity timeline</h3><p>Grafik mengikuti catatan topic daily tracking yang tersedia.</p></div><select id="chart-date-range" class="chart-select" aria-label="Rentang tanggal"><option value="all">All available dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div>
+                        <div class="panel-heading"><div><h3>Perkembangan topik terpilih</h3><p>Jumlah artikel harian untuk satu topik berdasarkan catatan Topic Tracking historis.</p></div><div class="chart-controls"><select id="topic-selector" class="chart-select" aria-label="Pilih topik"><option value="">Memuat pilihan topik...</option></select><select id="chart-date-range" class="chart-select" aria-label="Rentang tanggal"><option value="all">Seluruh periode</option><option value="7">7 hari terakhir</option><option value="30">30 hari terakhir</option></select></div></div>
                         <div class="chart-container chart-container-large" id="evolution-detail-chart"><div class="empty-placeholder">Menunggu data evolusi topik dari API.</div></div>
                     </article>
                     <article class="panel table-panel">
                         <div class="table-toolbar"><div><h3>Evolution records</h3><span>Data perkembangan topik per tanggal</span></div></div>
-                        <div class="table-scroll"><table><thead><tr><th>DATE</th><th>TOPIC</th><th>ARTICLE COUNT</th><th>DETAIL</th></tr></thead><tbody id="evolution-table"><tr><td colspan="4" class="table-empty">Menunggu data evolusi topik dari API.</td></tr></tbody></table></div>
+                        <div class="table-scroll"><table><thead><tr><th>DATE</th><th>TOPIC ID</th><th>TOPIC NAME</th><th>ARTICLE COUNT</th><th>UNIQUE SOURCES</th><th>TOPIC SHARE</th></tr></thead><tbody id="evolution-table"><tr><td colspan="6" class="table-empty">Menunggu data evolusi topik dari API.</td></tr></tbody></table></div>
+
                     </article>
                 </section>
 
                 <section class="view-section" id="view-events">
-                    <div class="section-heading page-section-heading"><div><span class="panel-kicker">EVENT DETECTION / TRACKING</span><h2>Event intelligence</h2><p>Telusuri event family, subevent, dan perkembangan peristiwa.</p></div></div>
-                    <div class="stats-grid event-stats">
-                        <article class="stat-card"><div class="stat-top"><span class="stat-label">EVENT FAMILIES</span><span class="stat-symbol">◈</span></div><strong class="stat-value" id="event-family-total">—</strong><span class="stat-foot">Kelompok peristiwa</span></article>
-                        <article class="stat-card"><div class="stat-top"><span class="stat-label">SUBEVENTS</span><span class="stat-symbol">⌁</span></div><strong class="stat-value" id="event-subevent-total">—</strong><span class="stat-foot">Rincian peristiwa</span></article>
-                    </div>
-                    <article class="panel table-panel">
-                        <div class="table-toolbar"><div><h3>Event families</h3><span>Ringkasan kelompok peristiwa</span></div></div>
-                        <div class="table-scroll"><table><thead><tr><th>EVENT FAMILY</th><th>EVENT NAME</th><th>ARTICLES</th><th>FIRST SEEN</th><th>LAST SEEN</th><th>STATUS</th></tr></thead><tbody id="events-table"><tr><td colspan="6" class="table-empty">Menunggu data event dari API.</td></tr></tbody></table></div>
-                    </article>
-                    <article class="panel table-panel">
-                        <div class="table-toolbar"><div><h3>Subevent records</h3><span>Rincian perkembangan event jika tersedia dari API</span></div></div>
-                        <div class="table-scroll"><table><thead><tr><th>SUBEVENT</th><th>EVENT FAMILY</th><th>DESCRIPTION</th><th>ARTICLES</th></tr></thead><tbody id="subevents-table"><tr><td colspan="4" class="table-empty">Menunggu data subevent.</td></tr></tbody></table></div>
-                    </article>
-                </section>
+    <div class="section-heading page-section-heading">
+        <div>
+            <span class="panel-kicker">EVENT DETECTION / TRACKING</span>
+            <h2>Event intelligence</h2>
+            <p>Telusuri kelompok peristiwa, sub-event, dan cakupan evaluasi Event Tracking.</p>
+        </div>
+    </div>
+
+    <div class="stats-grid event-stats">
+        <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">EVENT FAMILIES</span><span class="stat-symbol">◈</span></div>
+            <strong class="stat-value" id="event-family-total">—</strong>
+            <span class="stat-foot">Kelompok peristiwa</span>
+        </article>
+        <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">SUBEVENTS</span><span class="stat-symbol">⌁</span></div>
+            <strong class="stat-value" id="event-subevent-total">—</strong>
+            <span class="stat-foot">Rincian peristiwa</span>
+        </article>
+        <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">EVALUATED ARTICLES</span><span class="stat-symbol">◎</span></div>
+            <strong class="stat-value" id="event-evaluated-total">—</strong>
+            <span class="stat-foot">Artikel dalam cakupan evaluasi</span>
+        </article>
+        <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">FAMILY ARTICLES</span><span class="stat-symbol">▤</span></div>
+            <strong class="stat-value" id="event-family-article-total">—</strong>
+            <span class="stat-foot">Artikel yang masuk event family</span>
+        </article>
+    </div>
+
+    <div class="event-scope-note" id="event-scope-note">
+        Menunggu ringkasan cakupan Event Tracking dari API.
+    </div>
+
+    <article class="panel table-panel event-timeline-panel">
+        <div class="table-toolbar">
+            <div>
+                <h3>Perkembangan event historis</h3>
+                <span>Perbandingan jumlah kandidat, artikel dalam family, dan artikel dalam sub-event.</span>
+            </div>
+        </div>
+        <div class="event-timeline-legend">
+            <span><i class="legend-candidate"></i>Kandidat event</span>
+            <span><i class="legend-family"></i>Artikel dalam family</span>
+            <span><i class="legend-subevent"></i>Artikel dalam sub-event</span>
+        </div>
+        <div id="event-timeline-chart" class="event-timeline-chart">
+            <div class="empty-placeholder">Menunggu data perkembangan event.</div>
+        </div>
+        <div class="table-footnote">
+            Grafik menggunakan snapshot historis Event Tracking, bukan seluruh artikel terbaru di database.
+            Tanggal yang tampil mengikuti tanggal yang tersedia pada data hasil analisis.
+        </div>
+    </article>
+
+    <article class="panel table-panel">
+        <div class="table-toolbar">
+            <div>
+                <h3>Event families</h3>
+                <span>Ringkasan kelompok peristiwa berdasarkan hasil tracking dan kurasi.</span>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>EVENT FAMILY ID</th>
+                        <th>ARTICLES</th>
+                        <th>SUBEVENTS</th>
+                        <th>TOPICS</th>
+                        <th>SOURCES</th>
+                        <th>FIRST DATE</th>
+                        <th>LAST DATE</th>
+                    </tr>
+                </thead>
+                <tbody id="events-table">
+                    <tr><td colspan="7" class="table-empty">Menunggu data event dari API.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="panel table-panel">
+        <div class="table-toolbar">
+            <div>
+                <h3>Subevent records</h3>
+                <span>Rincian sub-peristiwa yang terhubung dengan event family.</span>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>EVENT FAMILY ID</th>
+                        <th>SUBEVENT ID</th>
+                        <th>ARTICLES</th>
+                        <th>TOPICS</th>
+                        <th>SOURCES</th>
+                        <th>FIRST DATE</th>
+                        <th>LAST DATE</th>
+                    </tr>
+                </thead>
+                <tbody id="subevents-table">
+                    <tr><td colspan="7" class="table-empty">Menunggu data sub-event.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
 
                 <section class="view-section" id="view-news">
                     <div class="section-heading page-section-heading"><div><span class="panel-kicker">SOURCE EXPLORER</span><h2>News explorer</h2><p>Telusuri artikel yang tersedia dalam data hasil integrasi.</p></div></div>
                     <article class="panel table-panel">
-                        <div class="table-toolbar news-toolbar"><div><h3>Article directory</h3><span id="news-count">Memuat artikel...</span></div><div class="search-box"><span>⌕</span><input id="news-search" type="search" placeholder="Cari artikel yang dimuat..." aria-label="Cari artikel"></div></div>
-                        <div class="table-scroll"><table><thead><tr><th>DATE</th><th>TITLE</th><th>SOURCE</th><th>TOPIC</th><th>EVENT</th></tr></thead><tbody id="news-table"><tr><td colspan="5" class="table-empty">Menunggu data artikel dari API.</td></tr></tbody></table></div>
-                        <div class="table-footnote">Pencarian dilakukan pada artikel yang dimuat oleh endpoint API, bukan seluruh database jika jumlah data melebihi batas API.</div>
+                        <div class="news-filter-panel">
+                            <div class="news-filter-search">
+                                <label for="news-search">Kata kunci</label>
+                                <input id="news-search" type="search" placeholder="Cari judul, sumber, topik, event, atau status...">
+                            </div>
+                            <div class="news-filter-grid">
+                                <div><label for="news-date-from">Dari tanggal</label><input id="news-date-from" type="date"></div>
+                                <div><label for="news-date-to">Sampai tanggal</label><input id="news-date-to" type="date"></div>
+                                <div><label for="news-weekday">Hari</label>
+                                    <select id="news-weekday">
+                                        <option value="">Semua hari</option>
+                                        <option value="0">Senin</option><option value="1">Selasa</option>
+                                        <option value="2">Rabu</option><option value="3">Kamis</option>
+                                        <option value="4">Jumat</option><option value="5">Sabtu</option>
+                                        <option value="6">Minggu</option>
+                                    </select>
+                                </div>
+                                <div><label for="news-time-from">Dari jam (WIB)</label><input id="news-time-from" type="time"></div>
+                                <div><label for="news-time-to">Sampai jam (WIB)</label><input id="news-time-to" type="time"></div>
+                            </div>
+                            <div class="news-filter-actions">
+                                <button type="button" id="news-apply" class="news-action-button">Terapkan filter</button>
+                                <button type="button" id="news-reset" class="news-action-button secondary">Reset</button>
+                            </div>
+                        </div>
+                        <div class="table-toolbar news-toolbar">
+                            <div><h3>Article directory</h3><span id="news-count">Memuat artikel...</span></div>
+                        </div>
+                        <div class="table-scroll"><table><thead><tr><th>TITLE</th><th>SOURCE</th><th>DATE</th><th>TOPIC / CANDIDATE</th><th>EVENT</th><th>ANALYSIS STATUS</th></tr></thead><tbody id="news-table"><tr><td colspan="6" class="table-empty">Menunggu data artikel dari API.</td></tr></tbody></table></div>
+                                                <div class="news-pagination">
+                            <button type="button" id="news-prev" class="news-action-button secondary" disabled>Sebelumnya</button>
+                            <span id="news-page-info">Halaman 1</span>
+                            <button type="button" id="news-next" class="news-action-button secondary" disabled>Berikutnya</button>
+                        </div>
+                        <div class="table-footnote">Topik historis berasal dari hasil analisis sebelumnya. Kandidat topik artikel baru berasal dari classifier eksperimental dan belum tentu merupakan label final. Pencarian dan filter diterapkan oleh server ke seluruh artikel database. Tanggal dan waktu menggunakan published_at dalam WIB.</div>
                     </article>
                 </section>
 

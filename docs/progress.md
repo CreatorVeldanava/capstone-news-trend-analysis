@@ -440,3 +440,96 @@ Status realtime end-to-end hanya dapat dinyatakan setelah seluruh alur pembaruan
 ---
 
 **Dokumen progress proyek NewsScope**
+
+## 15. Integrasi Lanjutan pada Main Laptop — 18 Desember 2026
+
+### 15.1 Konsolidasi Git
+
+Pekerjaan integrasi dilanjutkan pada branch `main`.
+
+Pada awal proses konsolidasi:
+- `main` disinkronkan dengan `origin/main` pada commit `a13ebcc`.
+- Hasil kerja Fatih dan Ariyandi yang telah digabungkan sebelumnya sudah tersedia pada `main`.
+- Perubahan lokal Ilham yang sebelumnya disimpan melalui Git stash diterapkan kembali pada `main`.
+- Perubahan lokal belum dianggap selesai dikonsolidasikan sampai proses commit, push, dan verifikasi remote berhasil.
+
+README dan dokumen progress diperbarui hanya pada branch `main`.
+
+### 15.2 Pembaruan Pipeline Data Engineering
+
+Script baru `data-engineering/preprocess_news_incremental.py` digunakan untuk memproses artikel baru setelah RSS fetch.
+
+Perilaku yang diterapkan:
+1. Membuat backup database sebelum perubahan.
+2. Memilih artikel yang belum memiliki hasil preprocessing lengkap.
+3. Memperbarui `cleaned_text` dan `processed_text` untuk artikel yang diproses.
+4. Tidak menjalankan preprocessing ulang terhadap seluruh database.
+
+`run_daily_fetch.bat` diarahkan untuk menjalankan preprocessing incremental setelah RSS fetch.
+
+Hasil pemeriksaan 18 Desember 2026:
+- Database: 8.959 artikel.
+- Artikel baru dari RSS: 151.
+- Duplikat: 169.
+- Kegagalan sumber: 0.
+- Artikel yang diperbarui melalui preprocessing incremental: 151.
+- `cleaned_text` kosong: 0.
+- `processed_text` kosong: 0.
+
+Backup yang tercatat:
+- `backups/news_before_incremental_fetch_20261218_035101.db`
+- `outputs/preprocess_backups/news_before_incremental_20261218_035142.db`
+
+### 15.3 Classifier V2 Eksperimental
+
+Classifier V2 temporal calibrated digunakan untuk inferensi artikel baru tanpa mengubah penetapan topik historis.
+
+Hasil pemeriksaan:
+- Inferensi incremental: 151 artikel.
+- Prediksi diterima berdasarkan threshold: 100.
+- Di bawah threshold: 51.
+- Memerlukan review: 53.
+- Teks terlalu pendek: 3.
+- Database tidak diubah oleh proses inferensi.
+
+CSV inferensi incremental digabungkan dengan hasil inferensi sebelumnya menjadi staging CSV sebanyak 3.117 baris unik.
+
+Validasi memastikan ID unik, tidak ada tumpang tindih ID antara hasil lama dan incremental, serta prediksi topik berada pada rentang kelas model.
+
+Backend membaca CSV classifier secara terpisah. Nilai `predicted_topic_id` tidak ditulis ke `articles.topic_id`.
+
+Classifier masih berstatus eksperimental dan belum menggantikan BERTopic sebagai sumber penetapan topik historis.
+
+### 15.4 Integrasi Backend dan Dashboard
+
+Backend diperbarui untuk:
+- Membaca database utama menggunakan koneksi SQLite read-only.
+- Membaca keluaran handoff Topic, Event, dan Trend.
+- Membaca prediksi classifier dari CSV.
+- Memisahkan topik historis dari prediksi classifier.
+- Mengizinkan lokasi CSV classifier dikonfigurasi melalui `NEWS_CLASSIFIER_PATH`.
+
+Pemeriksaan konfigurasi menunjukkan path default dan path yang diberikan melalui environment variable dapat ditemukan.
+
+Pemeriksaan sintaks backend dan frontend telah dilakukan. Endpoint integrasi yang diperiksa sebelumnya merespons HTTP 200.
+
+Ringkasan API pada pemeriksaan integrasi:
+- Database: 8.959 artikel.
+- Snapshot analisis historis: 5.745 artikel.
+- Prediksi classifier: 3.117 baris.
+- Baris review classifier: 1.124.
+- Topik historis: 89.
+- Keluarga peristiwa: 117.
+- Subperistiwa: 121.
+- Tanggal data terbaru: 18 Desember 2026.
+- Tanggal analisis historis terbaru: 7 Desember 2026.
+
+### 15.5 Batasan dan Pekerjaan Berikutnya
+
+- Data RSS yang baru masuk belum otomatis memiliki hasil BERTopic historis.
+- Prediksi classifier merupakan keluaran eksperimental dan tidak otomatis memperbarui grafik tren historis.
+- Topic Tracking, Event Tracking, dan Trend Analysis tetap merujuk pada snapshot analisis yang tercatat.
+- Pembaruan end-to-end dari RSS sampai seluruh hasil analisis dan dashboard belum boleh disebut realtime.
+- Validasi tampilan dashboard dengan seluruh data integrasi tetap menjadi bagian pemeriksaan akhir.
+- Perubahan lokal perlu ditinjau, di-commit, di-push, dan diverifikasi pada `origin/main` sebelum konsolidasi dinyatakan selesai.
+- Backup Git stash tetap dipertahankan sampai proses konsolidasi berhasil diverifikasi.
